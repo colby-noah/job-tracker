@@ -1,12 +1,17 @@
 # job-tracker
 
-A job application tracking web app (in progress). Frontend: React + TypeScript. Backend: Express + PostgreSQL (planned).
+A job application tracking web app (in progress). Frontend: React + TypeScript. Backend: Express + PostgreSQL.
 
 ## Tech stack
 
-* React
 * TypeScript
+* React
 * Vite
+* Vitest
+* Express
+* PostgreSQL
+* Drizzle
+* Docker
 * ESLint + Prettier
 * GitHub Actions
 
@@ -15,8 +20,9 @@ A job application tracking web app (in progress). Frontend: React + TypeScript. 
 ### Prerequisites
 
 * Node 24
+* Docker
 
-### Commands
+### Web
 
 Install & run
 
@@ -26,10 +32,23 @@ npm install
 npm run dev
 ```
 
-Format & lint
+### API
 
 ```sh
-cd web
+docker compose up -d
+cd api
+cp .env.example .env
+npm install
+npm run db:migrate
+npm run dev
+```
+
+### Format, lint, & test
+
+Works in both `web/` and `api/`:
+
+```sh
 npm run format
 npm run lint
+npm run test:run
 ```
