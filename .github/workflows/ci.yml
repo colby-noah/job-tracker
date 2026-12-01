@@ -39,6 +39,20 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: tracker_test
+          POSTGRES_USER: tracker
+          POSTGRES_PASSWORD: tracker
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - uses: actions/checkout@v7
       - name: Set up Node.js
@@ -55,5 +69,9 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
+      - name: Migrate test database
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: postgres://tracker:tracker@localhost:5433/tracker_test
       - name: Test
         run: npm run test:run
