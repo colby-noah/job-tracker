@@ -3,23 +3,16 @@ import { useEffect, useState } from 'react';
 
 import { AddJobForm } from './AddJobForm';
 import { JobList } from './JobList';
-import { sampleJobs } from './sampleJobs';
 import type { Job } from './types';
 
 export function App() {
-  const [jobs, setJobs] = useState<Job[]>(() => {
-    try {
-      const savedJobs = localStorage.getItem('jobs');
-
-      return savedJobs !== null ? (JSON.parse(savedJobs) as Job[]) : sampleJobs;
-    } catch {
-      return sampleJobs;
-    }
-  });
+  const [jobs, setJobs] = useState<Job[]>([]);
 
   useEffect(() => {
-    localStorage.setItem('jobs', JSON.stringify(jobs));
-  }, [jobs]);
+    fetch('/api/jobs')
+      .then((res) => res.json())
+      .then((data) => setJobs(data as Job[]));
+  }, []);
 
   const handleAdd = (job: Job) => setJobs([...jobs, job]);
 
