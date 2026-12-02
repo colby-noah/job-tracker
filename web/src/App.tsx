@@ -1,5 +1,11 @@
-import { Alert, Container, Typography } from '@mui/material';
-import { useEffect, useState } from 'react';
+import {
+  Alert,
+  Box,
+  CircularProgress,
+  Container,
+  Typography,
+} from '@mui/material';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import { AddJobForm } from './AddJobForm';
 import { JobList } from './JobList';
@@ -8,6 +14,7 @@ import type { Job } from './types';
 export function App() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch('/api/jobs', { signal: AbortSignal.timeout(5000) })
@@ -16,12 +23,26 @@ export function App() {
         return res.json();
       })
       .then((data) => setJobs(data as Job[]))
-      .catch(() => {
-        setError('Could not load jobs. Try again later.');
-      });
+      .catch(() => setError('Could not load jobs. Try again later.'))
+      .finally(() => setLoading(false));
   }, []);
 
   const handleAdd = (job: Job) => setJobs([...jobs, job]);
+
+  let content: ReactNode;
+  if (loading) {
+    content = (
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+        <CircularProgress />
+      </Box>
+    );
+  } else if (error) {
+    content = <Alert severity="error">{error}</Alert>;
+  } else if (jobs.length > 0) {
+    content = <JobList jobs={jobs} />;
+  } else {
+    content = <Typography>No jobs yet. Add one below.</Typography>;
+  }
 
   return (
     <Container component="main" sx={{ py: 3 }}>
@@ -32,11 +53,7 @@ export function App() {
         <Typography component="h2" variant="h5" gutterBottom>
           Saved Jobs
         </Typography>
-        {error ? (
-          <Alert severity="error">{error}</Alert>
-        ) : (
-          <JobList jobs={jobs} />
-        )}
+        {content}
       </section>
       <section>
         <Typography component="h2" variant="h5" gutterBottom>
