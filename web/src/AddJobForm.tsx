@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { NewJob } from './types';
 
 interface AddJobFormProps {
-  onAdd: (job: NewJob) => void;
+  onAdd: (job: NewJob) => Promise<boolean>;
 }
 
 export function AddJobForm({ onAdd }: AddJobFormProps) {
@@ -32,12 +32,13 @@ export function AddJobForm({ onAdd }: AddJobFormProps) {
       workModel: 'remote', // Placeholder
     };
 
-    onAdd(newJob);
-
-    setShowErrors(false);
-
-    setTitle('');
-    setCompany('');
+    void onAdd(newJob).then((ok) => {
+      if (ok) {
+        setShowErrors(false);
+        setTitle('');
+        setCompany('');
+      }
+    });
   };
 
   return (

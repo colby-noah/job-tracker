@@ -18,30 +18,45 @@ export function App() {
   const [addError, setAddError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/jobs', { signal: AbortSignal.timeout(5000) })
-      .then((res) => {
+    const loadJobs = async () => {
+      try {
+        const res = await fetch('/api/jobs', {
+          signal: AbortSignal.timeout(5000),
+        });
         if (!res.ok) throw new Error('Failed to load jobs.');
-        return res.json();
-      })
-      .then((data) => setJobs(data as Job[]))
-      .catch(() => setError('Could not load jobs. Try again later.'))
-      .finally(() => setLoading(false));
+
+        const data = (await res.json()) as Job[];
+        setJobs(data);
+      } catch {
+        setError('Could not load jobs. Try again later.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    void loadJobs();
   }, []);
 
-  const handleAdd = (job: NewJob) => {
+  const handleAdd = async (job: NewJob) => {
     setAddError(null);
+    try {
+      const res = await fetch('/api/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(5000),
+        body: JSON.stringify(job),
+      });
+      if (!res.ok) throw new Error('Failed to add job.');
 
-    fetch('/api/jobs', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(job),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to add job.');
-        return res.json();
-      })
-      .then((created) => setJobs((prev) => [...prev, created as Job]))
-      .catch(() => setAddError('Failed to add job.'));
+      const created = (await res.json()) as Job;
+      setJobs((prev) => [...prev, created]);
+
+      return true;
+    } catch {
+      setAddError('Failed to add job.');
+
+      return false;
+    }
   };
 
   let content: ReactNode;
@@ -75,6 +90,11 @@ export function App() {
           Add Job
         </Typography>
         <AddJobForm onAdd={handleAdd} />
+        {addError && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {addError}
+          </Alert>
+        )}
       </section>
     </Container>
   );
