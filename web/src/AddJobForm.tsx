@@ -2,10 +2,10 @@ import { Button, Stack, TextField } from '@mui/material';
 import type { SubmitEvent } from 'react';
 import { useState } from 'react';
 
-import type { Job } from './types';
+import type { NewJob } from './types';
 
 interface AddJobFormProps {
-  onAdd: (job: Job) => void;
+  onAdd: (job: NewJob) => Promise<boolean>;
 }
 
 export function AddJobForm({ onAdd }: AddJobFormProps) {
@@ -26,19 +26,19 @@ export function AddJobForm({ onAdd }: AddJobFormProps) {
       return;
     }
 
-    const newJob: Job = {
-      id: Date.now(),
+    const newJob: NewJob = {
       title: title.trim(),
       companyName: company.trim(),
       workModel: 'remote', // Placeholder
     };
 
-    onAdd(newJob);
-
-    setShowErrors(false);
-
-    setTitle('');
-    setCompany('');
+    void onAdd(newJob).then((ok) => {
+      if (ok) {
+        setShowErrors(false);
+        setTitle('');
+        setCompany('');
+      }
+    });
   };
 
   return (

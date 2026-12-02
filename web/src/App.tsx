@@ -1,27 +1,78 @@
-import { Container, Typography } from '@mui/material';
-import { useEffect, useState } from 'react';
+import {
+  Alert,
+  Box,
+  CircularProgress,
+  Container,
+  Typography,
+} from '@mui/material';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import { AddJobForm } from './AddJobForm';
 import { JobList } from './JobList';
-import { sampleJobs } from './sampleJobs';
-import type { Job } from './types';
+import type { Job, NewJob } from './types';
 
 export function App() {
-  const [jobs, setJobs] = useState<Job[]>(() => {
-    try {
-      const savedJobs = localStorage.getItem('jobs');
-
-      return savedJobs !== null ? (JSON.parse(savedJobs) as Job[]) : sampleJobs;
-    } catch {
-      return sampleJobs;
-    }
-  });
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [addError, setAddError] = useState<string | null>(null);
 
   useEffect(() => {
-    localStorage.setItem('jobs', JSON.stringify(jobs));
-  }, [jobs]);
+    const loadJobs = async () => {
+      try {
+        const res = await fetch('/api/jobs', {
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!res.ok) throw new Error('Failed to load jobs.');
 
-  const handleAdd = (job: Job) => setJobs([...jobs, job]);
+        const data = (await res.json()) as Job[];
+        setJobs(data);
+      } catch {
+        setError('Could not load jobs. Try again later.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    void loadJobs();
+  }, []);
+
+  const handleAdd = async (job: NewJob) => {
+    setAddError(null);
+    try {
+      const res = await fetch('/api/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(5000),
+        body: JSON.stringify(job),
+      });
+      if (!res.ok) throw new Error('Failed to add job.');
+
+      const created = (await res.json()) as Job;
+      setJobs((prev) => [...prev, created]);
+
+      return true;
+    } catch {
+      setAddError('Failed to add job.');
+
+      return false;
+    }
+  };
+
+  let content: ReactNode;
+  if (loading) {
+    content = (
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+        <CircularProgress />
+      </Box>
+    );
+  } else if (error) {
+    content = <Alert severity="error">{error}</Alert>;
+  } else if (jobs.length > 0) {
+    content = <JobList jobs={jobs} />;
+  } else {
+    content = <Typography>No jobs yet. Add one below.</Typography>;
+  }
 
   return (
     <Container component="main" sx={{ py: 3 }}>
@@ -32,13 +83,18 @@ export function App() {
         <Typography component="h2" variant="h5" gutterBottom>
           Saved Jobs
         </Typography>
-        <JobList jobs={jobs} />
+        {content}
       </section>
       <section>
         <Typography component="h2" variant="h5" gutterBottom>
           Add Job
         </Typography>
         <AddJobForm onAdd={handleAdd} />
+        {addError && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {addError}
+          </Alert>
+        )}
       </section>
     </Container>
   );

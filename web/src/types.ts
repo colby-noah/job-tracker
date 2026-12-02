@@ -14,3 +14,5 @@ export interface Job {
   postedAt?: string; // YYYY-MM-DD
   appliedAt?: string; // YYYY-MM-DD
 }
+
+export type NewJob = Omit<Job, 'id'>;
