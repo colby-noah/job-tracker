@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { AddJobForm } from './AddJobForm';
 
-function setup() {
+function setup(result = true) {
   const user = userEvent.setup();
-  const onAdd = vi.fn();
+  const onAdd = vi.fn().mockResolvedValue(result);
 
   render(<AddJobForm onAdd={onAdd} />);
 
@@ -30,6 +30,24 @@ describe('AddJobForm', () => {
 
     expect(screen.getByLabelText(/title/i)).toHaveValue('');
     expect(screen.getByLabelText(/company/i)).toHaveValue('');
+  });
+
+  it('keeps the values when saving fails', async () => {
+    const { user, onAdd } = setup(false);
+
+    const title = 'Junior Netrunner';
+    const company = 'Arasaka Corporation';
+
+    await user.type(screen.getByLabelText(/title/i), title);
+    await user.type(screen.getByLabelText(/company/i), company);
+    await user.click(screen.getByRole('button', { name: /submit/i }));
+
+    expect(onAdd).toHaveBeenCalledWith(
+      expect.objectContaining({ title, companyName: company }),
+    );
+
+    expect(screen.getByLabelText(/title/i)).toHaveValue(title);
+    expect(screen.getByLabelText(/company/i)).toHaveValue(company);
   });
 
   it('shows errors and does not call onAdd when fields are empty', async () => {
