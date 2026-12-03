@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AddJobForm } from './AddJobForm';
+import type { NewJob } from './types';
 
 function setup(result = true) {
   const user = userEvent.setup();
@@ -13,50 +14,72 @@ function setup(result = true) {
   return { user, onAdd };
 }
 
+async function fillForm(
+  user: UserEvent,
+  job: Pick<NewJob, 'title' | 'companyName' | 'workModel'>,
+) {
+  await user.type(screen.getByLabelText(/title/i), job.title);
+  await user.type(screen.getByLabelText(/company/i), job.companyName);
+
+  await user.click(screen.getByRole('combobox', { name: /work model/i }));
+  await user.click(
+    // Accepts 'Remote' or 'remote'
+    screen.getByRole('option', {
+      name: new RegExp(`^${job.workModel}$`, 'i'),
+    }),
+  );
+}
+
+function submitForm(user: UserEvent) {
+  return user.click(screen.getByRole('button', { name: /submit/i }));
+}
+
+const validJob: Pick<NewJob, 'title' | 'companyName' | 'workModel'> = {
+  title: 'Junior Netrunner',
+  companyName: 'Arasaka Corporation',
+  workModel: 'hybrid',
+};
+
 describe('AddJobForm', () => {
   it('calls onAdd with the entered values and clears the form', async () => {
     const { user, onAdd } = setup();
 
-    const title = 'Junior Netrunner';
-    const company = 'Arasaka Corporation';
+    await fillForm(user, validJob);
+    await submitForm(user);
 
-    await user.type(screen.getByLabelText(/title/i), title);
-    await user.type(screen.getByLabelText(/company/i), company);
-    await user.click(screen.getByRole('button', { name: /submit/i }));
-
-    expect(onAdd).toHaveBeenCalledWith(
-      expect.objectContaining({ title, companyName: company }),
-    );
+    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining(validJob));
 
     expect(screen.getByLabelText(/title/i)).toHaveValue('');
     expect(screen.getByLabelText(/company/i)).toHaveValue('');
+    expect(
+      screen.getByRole('combobox', { name: /work model/i }),
+    ).not.toHaveTextContent('Hybrid');
   });
 
   it('keeps the values when saving fails', async () => {
     const { user, onAdd } = setup(false);
 
-    const title = 'Junior Netrunner';
-    const company = 'Arasaka Corporation';
+    await fillForm(user, validJob);
+    await submitForm(user);
 
-    await user.type(screen.getByLabelText(/title/i), title);
-    await user.type(screen.getByLabelText(/company/i), company);
-    await user.click(screen.getByRole('button', { name: /submit/i }));
+    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining(validJob));
 
-    expect(onAdd).toHaveBeenCalledWith(
-      expect.objectContaining({ title, companyName: company }),
-    );
-
-    expect(screen.getByLabelText(/title/i)).toHaveValue(title);
-    expect(screen.getByLabelText(/company/i)).toHaveValue(company);
+    expect(screen.getByLabelText(/title/i)).toHaveValue(validJob.title);
+    expect(screen.getByLabelText(/company/i)).toHaveValue(validJob.companyName);
+    expect(
+      screen.getByRole('combobox', { name: /work model/i }),
+    ).toHaveTextContent('Hybrid');
   });
 
   it('shows errors and does not call onAdd when fields are empty', async () => {
     const { user, onAdd } = setup();
 
-    await user.click(screen.getByRole('button', { name: /submit/i }));
+    await submitForm(user);
 
     expect(screen.getByText('Title is required.')).toBeInTheDocument();
     expect(screen.getByText('Company is required.')).toBeInTheDocument();
+    expect(screen.getByText('Work model is required.')).toBeInTheDocument();
+
     expect(onAdd).not.toHaveBeenCalled();
   });
 
@@ -65,10 +88,25 @@ describe('AddJobForm', () => {
 
     await user.type(screen.getByLabelText(/title/i), '    ');
     await user.type(screen.getByLabelText(/company/i), '    ');
-    await user.click(screen.getByRole('button', { name: /submit/i }));
+
+    await submitForm(user);
 
     expect(screen.getByText('Title is required.')).toBeInTheDocument();
     expect(screen.getByText('Company is required.')).toBeInTheDocument();
+
+    expect(onAdd).not.toHaveBeenCalled();
+  });
+
+  it('does not call onAdd when workModel is missing', async () => {
+    const { user, onAdd } = setup();
+
+    await user.type(screen.getByLabelText(/title/i), 'Courier');
+    await user.type(screen.getByLabelText(/company/i), 'Planet Express');
+
+    await submitForm(user);
+
+    expect(screen.getByText('Work model is required.')).toBeInTheDocument();
+
     expect(onAdd).not.toHaveBeenCalled();
   });
 });

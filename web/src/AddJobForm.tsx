@@ -1,8 +1,8 @@
-import { Button, Stack, TextField } from '@mui/material';
+import { Button, MenuItem, Stack, TextField } from '@mui/material';
 import type { SubmitEvent } from 'react';
 import { useState } from 'react';
 
-import type { NewJob } from './types';
+import type { NewJob, WorkModel } from './types';
 
 interface AddJobFormProps {
   onAdd: (job: NewJob) => Promise<boolean>;
@@ -33,9 +33,9 @@ export function AddJobForm({ onAdd }: AddJobFormProps) {
 
   const titleMissing = values.title.trim() === '';
   const companyNameMissing = values.companyName.trim() === '';
-  // const workModelMissing = values.workModel.trim() === '';
+  const workModelMissing = values.workModel === '';
 
-  const canSubmit = !companyNameMissing && !titleMissing;
+  const canSubmit = !titleMissing && !companyNameMissing && !workModelMissing;
 
   const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
@@ -48,7 +48,7 @@ export function AddJobForm({ onAdd }: AddJobFormProps) {
     const newJob: NewJob = {
       title: values.title.trim(),
       companyName: values.companyName.trim(),
-      workModel: 'remote', // Placeholder
+      workModel: values.workModel as WorkModel,
     };
 
     void onAdd(newJob).then((ok) => {
@@ -87,6 +87,21 @@ export function AddJobForm({ onAdd }: AddJobFormProps) {
         helperText={showErrors && companyNameMissing && 'Company is required.'}
         onChange={(e) => updateField('companyName', e.target.value)}
       />
+      <TextField
+        id="workModel"
+        value={values.workModel}
+        label="Work Model"
+        variant="outlined"
+        select
+        required
+        error={showErrors && workModelMissing}
+        helperText={showErrors && workModelMissing && 'Work model is required.'}
+        onChange={(e) => updateField('workModel', e.target.value)}
+      >
+        <MenuItem value="onsite">Onsite</MenuItem>
+        <MenuItem value="hybrid">Hybrid</MenuItem>
+        <MenuItem value="remote">Remote</MenuItem>
+      </TextField>
       <Button variant="contained" type="submit">
         Submit
       </Button>
