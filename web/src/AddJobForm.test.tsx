@@ -37,27 +37,32 @@ function submitForm(user: UserEvent) {
   return user.click(screen.getByRole('button', { name: /submit/i }));
 }
 
-const validJob: Pick<NewJob, 'title' | 'companyName' | 'workModel'> = {
+const requiredFields: Pick<NewJob, 'title' | 'companyName' | 'workModel'> = {
   title: 'Junior Netrunner',
   companyName: 'Arasaka Corporation',
   workModel: 'hybrid',
+};
+
+const optionalFields: Required<
+  Omit<NewJob, 'title' | 'companyName' | 'workModel'>
+> = {
+  experienceLevel: 'entry',
+  location: 'USA',
+  postingUrl: 'https://example.com/jobs/netrunner',
+  salaryMin: 40_000,
+  salaryMax: 135_000,
+  postedAt: '2026-12-01',
+  appliedAt: '2026-12-02',
 };
 
 describe('AddJobForm', () => {
   it('calls onAdd with the entered values and clears the form', async () => {
     const { user, onAdd } = setup();
 
-    await fillForm(user, validJob);
+    await fillForm(user, requiredFields);
     await submitForm(user);
 
-    expect(onAdd).toHaveBeenCalledWith(
-      expect.objectContaining({
-        ...validJob,
-        location: undefined,
-        postingUrl: undefined,
-        experienceLevel: undefined,
-      }),
-    );
+    expect(onAdd).toHaveBeenCalledWith(requiredFields);
 
     expect(screen.getByLabelText(/title/i)).toHaveValue('');
     expect(screen.getByLabelText(/company/i)).toHaveValue('');
@@ -69,13 +74,15 @@ describe('AddJobForm', () => {
   it('keeps the values when saving fails', async () => {
     const { user, onAdd } = setup(false);
 
-    await fillForm(user, validJob);
+    await fillForm(user, requiredFields);
     await submitForm(user);
 
-    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining(validJob));
+    expect(onAdd).toHaveBeenCalledWith(requiredFields);
 
-    expect(screen.getByLabelText(/title/i)).toHaveValue(validJob.title);
-    expect(screen.getByLabelText(/company/i)).toHaveValue(validJob.companyName);
+    expect(screen.getByLabelText(/title/i)).toHaveValue(requiredFields.title);
+    expect(screen.getByLabelText(/company/i)).toHaveValue(
+      requiredFields.companyName,
+    );
     expect(
       screen.getByRole('combobox', { name: /work model/i }),
     ).toHaveTextContent('Hybrid');
@@ -123,29 +130,43 @@ describe('AddJobForm', () => {
   it('sends optional fields', async () => {
     const { user, onAdd } = setup();
 
-    await fillForm(user, validJob);
+    await fillForm(user, requiredFields);
 
-    const location = 'The Net';
-    const postingUrl = 'https://example.com/jobs/netrunner';
-    const experienceLevel = 'senior';
-
-    await user.type(screen.getByLabelText(/location/i), location);
-    await user.type(screen.getByLabelText(/posting url/i), postingUrl);
+    await user.type(
+      screen.getByLabelText(/location/i),
+      optionalFields.location,
+    );
+    await user.type(
+      screen.getByLabelText(/posting url/i),
+      optionalFields.postingUrl,
+    );
     await selectOption(
       user,
       /experience level/i,
-      new RegExp(`^${experienceLevel}$`, 'i'),
+      new RegExp(`^${optionalFields.experienceLevel}$`, 'i'),
+    );
+    await user.type(
+      screen.getByLabelText(/min salary/i),
+      String(optionalFields.salaryMin),
+    );
+    await user.type(
+      screen.getByLabelText(/max salary/i),
+      String(optionalFields.salaryMax),
+    );
+    await user.type(
+      screen.getByLabelText(/posted date/i),
+      optionalFields.postedAt,
+    );
+    await user.type(
+      screen.getByLabelText(/applied date/i),
+      optionalFields.appliedAt,
     );
 
     await submitForm(user);
 
-    expect(onAdd).toHaveBeenCalledWith(
-      expect.objectContaining({
-        ...validJob,
-        location,
-        postingUrl,
-        experienceLevel,
-      }),
-    );
+    expect(onAdd).toHaveBeenCalledWith({
+      ...requiredFields,
+      ...optionalFields,
+    });
   });
 });
