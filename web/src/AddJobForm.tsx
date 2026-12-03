@@ -1,22 +1,79 @@
-import { Button, Stack, TextField } from '@mui/material';
+import {
+  Button,
+  InputAdornment,
+  MenuItem,
+  Stack,
+  TextField,
+} from '@mui/material';
 import type { SubmitEvent } from 'react';
 import { useState } from 'react';
 
-import type { NewJob } from './types';
+import type { ExperienceLevel, NewJob, WorkModel } from './types';
 
 interface AddJobFormProps {
   onAdd: (job: NewJob) => Promise<boolean>;
 }
 
+type JobFormValues = Record<keyof NewJob, string>;
+
+const salaryFieldSx = {
+  flex: 1,
+  // Chrome, Safari, Edge, Opera
+  '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
+    WebkitAppearance: 'none',
+    margin: 0,
+  },
+  // Firefox
+  '& input[type=number]': {
+    MozAppearance: 'textfield',
+    appearance: 'textfield',
+  },
+};
+
+const dollarSlotProps = {
+  input: {
+    startAdornment: <InputAdornment position="start">$</InputAdornment>,
+  },
+};
+
+const emptyJobForm: JobFormValues = {
+  title: '',
+  companyName: '',
+  workModel: '',
+  experienceLevel: '',
+  location: '',
+  postingUrl: '',
+  salaryMin: '',
+  salaryMax: '',
+  postedAt: '',
+  appliedAt: '',
+};
+
+function optionalText(value: string): string | undefined {
+  const trimmed = value.trim();
+  return trimmed === '' ? undefined : trimmed;
+}
+
+function optionalNumber(value: string): number | undefined {
+  if (value.trim() === '') return undefined;
+
+  const num = Number(value);
+  return isNaN(num) ? undefined : num;
+}
+
 export function AddJobForm({ onAdd }: AddJobFormProps) {
-  const [company, setCompany] = useState('');
-  const [title, setTitle] = useState('');
+  const [values, setValues] = useState(emptyJobForm);
   const [showErrors, setShowErrors] = useState(false);
 
-  const companyMissing = company.trim() === '';
-  const titleMissing = title.trim() === '';
+  const updateField = (field: keyof JobFormValues, value: string) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+  };
 
-  const canSubmit = !companyMissing && !titleMissing;
+  const titleMissing = values.title.trim() === '';
+  const companyNameMissing = values.companyName.trim() === '';
+  const workModelMissing = values.workModel === '';
+
+  const canSubmit = !titleMissing && !companyNameMissing && !workModelMissing;
 
   const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
@@ -27,16 +84,23 @@ export function AddJobForm({ onAdd }: AddJobFormProps) {
     }
 
     const newJob: NewJob = {
-      title: title.trim(),
-      companyName: company.trim(),
-      workModel: 'remote', // Placeholder
+      title: values.title.trim(),
+      companyName: values.companyName.trim(),
+      workModel: values.workModel as WorkModel,
+      experienceLevel: optionalText(values.experienceLevel) as
+        ExperienceLevel | undefined,
+      location: optionalText(values.location),
+      postingUrl: optionalText(values.postingUrl),
+      salaryMin: optionalNumber(values.salaryMin),
+      salaryMax: optionalNumber(values.salaryMax),
+      postedAt: optionalText(values.postedAt),
+      appliedAt: optionalText(values.appliedAt),
     };
 
     void onAdd(newJob).then((ok) => {
       if (ok) {
         setShowErrors(false);
-        setTitle('');
-        setCompany('');
+        setValues(emptyJobForm);
       }
     });
   };
@@ -51,24 +115,105 @@ export function AddJobForm({ onAdd }: AddJobFormProps) {
     >
       <TextField
         id="title"
-        value={title}
+        value={values.title}
         label="Title"
-        variant="outlined"
         required
         error={showErrors && titleMissing}
         helperText={showErrors && titleMissing && 'Title is required.'}
-        onChange={(e) => setTitle(e.target.value)}
+        onChange={(e) => updateField('title', e.target.value)}
       />
       <TextField
         id="company"
-        value={company}
+        value={values.companyName}
         label="Company"
-        variant="outlined"
         required
-        error={showErrors && companyMissing}
-        helperText={showErrors && companyMissing && 'Company is required.'}
-        onChange={(e) => setCompany(e.target.value)}
+        error={showErrors && companyNameMissing}
+        helperText={showErrors && companyNameMissing && 'Company is required.'}
+        onChange={(e) => updateField('companyName', e.target.value)}
       />
+      <TextField
+        id="workModel"
+        value={values.workModel}
+        label="Work model"
+        select
+        required
+        error={showErrors && workModelMissing}
+        helperText={showErrors && workModelMissing && 'Work model is required.'}
+        onChange={(e) => updateField('workModel', e.target.value)}
+      >
+        <MenuItem value="onsite">Onsite</MenuItem>
+        <MenuItem value="hybrid">Hybrid</MenuItem>
+        <MenuItem value="remote">Remote</MenuItem>
+      </TextField>
+      <TextField
+        id="experienceLevel"
+        value={values.experienceLevel}
+        label="Experience level"
+        select
+        onChange={(e) => updateField('experienceLevel', e.target.value)}
+      >
+        <MenuItem value="">None</MenuItem>
+        <MenuItem value="entry">Entry</MenuItem>
+        <MenuItem value="mid">Mid</MenuItem>
+        <MenuItem value="senior">Senior</MenuItem>
+      </TextField>
+      <TextField
+        id="location"
+        value={values.location}
+        label="Location"
+        onChange={(e) => updateField('location', e.target.value)}
+      />
+      <TextField
+        id="postingUrl"
+        value={values.postingUrl}
+        label="Posting URL"
+        type="url"
+        onChange={(e) => updateField('postingUrl', e.target.value)}
+      />
+      <Stack direction="row" spacing={2}>
+        <TextField
+          id="salaryMin"
+          value={values.salaryMin}
+          label="Min salary"
+          type="number"
+          sx={salaryFieldSx}
+          slotProps={dollarSlotProps}
+          onChange={(e) => updateField('salaryMin', e.target.value)}
+        />
+        <TextField
+          id="salaryMax"
+          value={values.salaryMax}
+          label="Max salary"
+          type="number"
+          sx={salaryFieldSx}
+          slotProps={dollarSlotProps}
+          onChange={(e) => updateField('salaryMax', e.target.value)}
+        />
+      </Stack>
+      <Stack direction="row" spacing={2}>
+        <TextField
+          id="postedAt"
+          value={values.postedAt}
+          label="Posted date"
+          type="date"
+          sx={{ flex: 1 }}
+          slotProps={{
+            inputLabel: { shrink: true },
+          }}
+          onChange={(e) => updateField('postedAt', e.target.value)}
+        />
+        <TextField
+          id="appliedAt"
+          value={values.appliedAt}
+          label="Applied date"
+          type="date"
+          sx={{ flex: 1 }}
+          slotProps={{
+            inputLabel: { shrink: true },
+          }}
+          onChange={(e) => updateField('appliedAt', e.target.value)}
+        />
+      </Stack>
       <Button variant="contained" type="submit">
         Submit
       </Button>
