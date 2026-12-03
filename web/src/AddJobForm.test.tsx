@@ -14,6 +14,11 @@ function setup(result = true) {
   return { user, onAdd };
 }
 
+async function selectOption(user: UserEvent, label: RegExp, option: RegExp) {
+  await user.click(screen.getByRole('combobox', { name: label }));
+  await user.click(screen.getByRole('option', { name: option }));
+}
+
 async function fillForm(
   user: UserEvent,
   job: Pick<NewJob, 'title' | 'companyName' | 'workModel'>,
@@ -21,12 +26,10 @@ async function fillForm(
   await user.type(screen.getByLabelText(/title/i), job.title);
   await user.type(screen.getByLabelText(/company/i), job.companyName);
 
-  await user.click(screen.getByRole('combobox', { name: /work model/i }));
-  await user.click(
-    // Accepts 'Remote' or 'remote'
-    screen.getByRole('option', {
-      name: new RegExp(`^${job.workModel}$`, 'i'),
-    }),
+  await selectOption(
+    user,
+    /work model/i,
+    new RegExp(`^${job.workModel}$`, 'i'),
   );
 }
 
@@ -47,7 +50,14 @@ describe('AddJobForm', () => {
     await fillForm(user, validJob);
     await submitForm(user);
 
-    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining(validJob));
+    expect(onAdd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ...validJob,
+        location: undefined,
+        postingUrl: undefined,
+        experienceLevel: undefined,
+      }),
+    );
 
     expect(screen.getByLabelText(/title/i)).toHaveValue('');
     expect(screen.getByLabelText(/company/i)).toHaveValue('');
@@ -108,5 +118,34 @@ describe('AddJobForm', () => {
     expect(screen.getByText('Work model is required.')).toBeInTheDocument();
 
     expect(onAdd).not.toHaveBeenCalled();
+  });
+
+  it('sends optional fields', async () => {
+    const { user, onAdd } = setup();
+
+    await fillForm(user, validJob);
+
+    const location = 'The Net';
+    const postingUrl = 'https://example.com/jobs/netrunner';
+    const experienceLevel = 'senior';
+
+    await user.type(screen.getByLabelText(/location/i), location);
+    await user.type(screen.getByLabelText(/posting url/i), postingUrl);
+    await selectOption(
+      user,
+      /experience level/i,
+      new RegExp(`^${experienceLevel}$`, 'i'),
+    );
+
+    await submitForm(user);
+
+    expect(onAdd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ...validJob,
+        location,
+        postingUrl,
+        experienceLevel,
+      }),
+    );
   });
 });

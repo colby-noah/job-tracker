@@ -2,7 +2,7 @@ import { Button, MenuItem, Stack, TextField } from '@mui/material';
 import type { SubmitEvent } from 'react';
 import { useState } from 'react';
 
-import type { NewJob, WorkModel } from './types';
+import type { ExperienceLevel, NewJob, WorkModel } from './types';
 
 interface AddJobFormProps {
   onAdd: (job: NewJob) => Promise<boolean>;
@@ -22,6 +22,11 @@ const emptyJobForm: JobFormValues = {
   postedAt: '',
   appliedAt: '',
 };
+
+function optionalText(value: string): string | undefined {
+  const trimmed = value.trim();
+  return trimmed === '' ? undefined : trimmed;
+}
 
 export function AddJobForm({ onAdd }: AddJobFormProps) {
   const [values, setValues] = useState(emptyJobForm);
@@ -49,6 +54,10 @@ export function AddJobForm({ onAdd }: AddJobFormProps) {
       title: values.title.trim(),
       companyName: values.companyName.trim(),
       workModel: values.workModel as WorkModel,
+      experienceLevel: optionalText(values.experienceLevel) as
+        ExperienceLevel | undefined,
+      location: optionalText(values.location),
+      postingUrl: optionalText(values.postingUrl),
     };
 
     void onAdd(newJob).then((ok) => {
@@ -90,7 +99,7 @@ export function AddJobForm({ onAdd }: AddJobFormProps) {
       <TextField
         id="workModel"
         value={values.workModel}
-        label="Work Model"
+        label="Work model"
         variant="outlined"
         select
         required
@@ -102,6 +111,34 @@ export function AddJobForm({ onAdd }: AddJobFormProps) {
         <MenuItem value="hybrid">Hybrid</MenuItem>
         <MenuItem value="remote">Remote</MenuItem>
       </TextField>
+      <TextField
+        id="experienceLevel"
+        value={values.experienceLevel}
+        label="Experience level"
+        variant="outlined"
+        select
+        onChange={(e) => updateField('experienceLevel', e.target.value)}
+      >
+        <MenuItem value="">None</MenuItem>
+        <MenuItem value="entry">Entry</MenuItem>
+        <MenuItem value="mid">Mid</MenuItem>
+        <MenuItem value="senior">Senior</MenuItem>
+      </TextField>
+      <TextField
+        id="location"
+        value={values.location}
+        label="Location"
+        variant="outlined"
+        onChange={(e) => updateField('location', e.target.value)}
+      />
+      <TextField
+        id="postingUrl"
+        value={values.postingUrl}
+        label="Posting URL"
+        type="url"
+        variant="outlined"
+        onChange={(e) => updateField('postingUrl', e.target.value)}
+      />
       <Button variant="contained" type="submit">
         Submit
       </Button>
