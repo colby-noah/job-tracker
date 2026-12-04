@@ -112,6 +112,7 @@ export function AddJobForm({ onAdd }: AddJobFormProps) {
       spacing={3}
       useFlexGap
       noValidate
+      sx={{ pt: 1 }}
     >
       <TextField
         id="title"
