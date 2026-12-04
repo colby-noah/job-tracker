@@ -1,8 +1,13 @@
 import {
   Alert,
   Box,
+  Button,
   CircularProgress,
   Container,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  Stack,
   Typography,
 } from '@mui/material';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -16,6 +21,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [addError, setAddError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const loadJobs = async () => {
@@ -51,6 +57,8 @@ export function App() {
       const created = (await res.json()) as Job;
       setJobs((prev) => [...prev, created]);
 
+      setOpen(false);
+
       return true;
     } catch {
       setAddError('Failed to add job.');
@@ -71,7 +79,7 @@ export function App() {
   } else if (jobs.length > 0) {
     content = <JobList jobs={jobs} />;
   } else {
-    content = <Typography>No jobs yet. Add one below.</Typography>;
+    content = <Typography>No jobs yet.</Typography>;
   }
 
   return (
@@ -80,22 +88,40 @@ export function App() {
         Job Tracker
       </Typography>
       <section>
-        <Typography component="h2" variant="h5" gutterBottom>
-          Saved Jobs
-        </Typography>
+        <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 2 }}>
+          <Typography component="h2" variant="h5">
+            Saved jobs
+          </Typography>
+          <Button
+            variant="contained"
+            onClick={() => {
+              setAddError(null);
+              setOpen(true);
+            }}
+          >
+            Add job
+          </Button>
+        </Stack>
         {content}
       </section>
-      <section>
-        <Typography component="h2" variant="h5" gutterBottom>
-          Add Job
-        </Typography>
-        <AddJobForm onAdd={handleAdd} />
-        {addError && (
-          <Alert severity="error" sx={{ mt: 2 }}>
-            {addError}
-          </Alert>
-        )}
-      </section>
+      <Dialog
+        fullWidth
+        maxWidth="sm"
+        open={open}
+        onClose={() => setOpen(false)}
+      >
+        <DialogTitle component="h2" variant="h5">
+          Add job
+        </DialogTitle>
+        <DialogContent sx={{ p: 2 }}>
+          <AddJobForm onAdd={handleAdd} />
+          {addError && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {addError}
+            </Alert>
+          )}
+        </DialogContent>
+      </Dialog>
     </Container>
   );
 }
