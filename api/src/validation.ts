@@ -22,3 +22,5 @@ export const newJobSchema = z
       job.salaryMin <= job.salaryMax,
     { error: 'salaryMax must be at least salaryMin', path: ['salaryMax'] },
   );
+
+export const jobIdSchema = z.coerce.number().int().positive();
