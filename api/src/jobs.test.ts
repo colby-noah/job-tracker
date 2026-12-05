@@ -21,14 +21,12 @@ describe('GET /api/jobs', () => {
     await db.insert(jobs).values(validJob);
 
     const res = await request(app).get('/api/jobs');
-
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject([validJob]);
   });
 
   it('returns an empty array when there are no jobs', async () => {
     const res = await request(app).get('/api/jobs');
-
     expect(res.status).toBe(200);
     expect(res.body).toEqual([]);
   });
@@ -68,5 +66,25 @@ describe('POST /api/jobs', () => {
 
     const rows = await db.select().from(jobs);
     expect(rows).toEqual([]);
+  });
+});
+
+describe('DELETE /api/jobs/:id', () => {
+  it('deletes a job', async () => {
+    const [job] = await db.insert(jobs).values(validJob).returning();
+
+    const res = await request(app).delete(`/api/jobs/${job.id}`);
+    expect(res.status).toBe(204);
+    expect(await db.select().from(jobs)).toEqual([]);
+  });
+
+  it('returns 404 when the id does not exist', async () => {
+    const res = await request(app).delete('/api/jobs/999999');
+    expect(res.status).toBe(404);
+  });
+
+  it('returns 400 for an invalid id', async () => {
+    const res = await request(app).delete('/api/jobs/abc');
+    expect(res.status).toBe(400);
   });
 });
