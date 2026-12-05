@@ -69,7 +69,7 @@ export function App() {
   };
 
   const handleDelete = async (id: number) => {
-    setDeleteError(false);
+    setDeleteError(null);
     try {
       const res = await fetch(`/api/jobs/${id}`, {
         method: 'DELETE',
@@ -118,6 +118,7 @@ export function App() {
             Add job
           </Button>
         </Stack>
+        {deleteError && <Alert severity="error">{deleteError}</Alert>}
         {content}
       </section>
       <Dialog
