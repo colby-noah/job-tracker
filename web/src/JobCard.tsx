@@ -1,4 +1,12 @@
-import { Card, CardContent, Link, Stack, Typography } from '@mui/material';
+import {
+  Button,
+  Card,
+  CardActions,
+  CardContent,
+  Link,
+  Stack,
+  Typography,
+} from '@mui/material';
 import type { ReactNode } from 'react';
 
 import { formatSalary } from './format';
@@ -6,6 +14,7 @@ import type { Job } from './types';
 
 interface JobCardProps {
   job: Job;
+  onDelete: (id: number) => Promise<void>;
 }
 
 interface DetailRowProps {
@@ -26,7 +35,7 @@ function DetailRow({ label, children }: DetailRowProps) {
   );
 }
 
-export function JobCard({ job }: JobCardProps) {
+export function JobCard({ job, onDelete }: JobCardProps) {
   const salary = formatSalary(job.salaryMin, job.salaryMax);
 
   return (
@@ -71,6 +80,15 @@ export function JobCard({ job }: JobCardProps) {
           </Stack>
         </Stack>
       </CardContent>
+      <CardActions sx={{ justifyContent: 'flex-end' }}>
+        <Button
+          size="small"
+          color="error"
+          onClick={() => void onDelete(job.id)}
+        >
+          Delete
+        </Button>
+      </CardActions>
     </Card>
   );
 }

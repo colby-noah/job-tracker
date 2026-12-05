@@ -21,6 +21,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [addError, setAddError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -67,6 +68,21 @@ export function App() {
     }
   };
 
+  const handleDelete = async (id: number) => {
+    setDeleteError(null);
+    try {
+      const res = await fetch(`/api/jobs/${id}`, {
+        method: 'DELETE',
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) throw new Error('Failed to delete job.');
+
+      setJobs((prev) => prev.filter((job) => job.id !== id));
+    } catch {
+      setDeleteError('Failed to delete job.');
+    }
+  };
+
   let content: ReactNode;
   if (loading) {
     content = (
@@ -77,7 +93,7 @@ export function App() {
   } else if (error) {
     content = <Alert severity="error">{error}</Alert>;
   } else if (jobs.length > 0) {
-    content = <JobList jobs={jobs} />;
+    content = <JobList jobs={jobs} onDelete={handleDelete} />;
   } else {
     content = <Typography>No jobs yet.</Typography>;
   }
@@ -102,6 +118,7 @@ export function App() {
             Add job
           </Button>
         </Stack>
+        {deleteError && <Alert severity="error">{deleteError}</Alert>}
         {content}
       </section>
       <Dialog
