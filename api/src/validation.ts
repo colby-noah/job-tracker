@@ -7,18 +7,21 @@ export const newJobSchema = z
     title: z.string().min(1),
     companyName: z.string().min(1),
     workModel: z.enum(workModel.enumValues),
-    experienceLevel: z.enum(experienceLevel.enumValues).optional(),
-    location: z.string().optional(),
-    postingUrl: z.url().optional(),
-    salaryMin: z.int().nonnegative().optional(),
-    salaryMax: z.int().nonnegative().optional(),
-    postedAt: z.iso.date().optional(),
-    appliedAt: z.iso.date().optional(),
+    experienceLevel: z
+      .enum(experienceLevel.enumValues)
+      .nullable()
+      .default(null),
+    location: z.string().nullable().default(null),
+    postingUrl: z.url().nullable().default(null),
+    salaryMin: z.int().nonnegative().nullable().default(null),
+    salaryMax: z.int().nonnegative().nullable().default(null),
+    postedAt: z.iso.date().nullable().default(null),
+    appliedAt: z.iso.date().nullable().default(null),
   })
   .refine(
     (job) =>
-      job.salaryMin === undefined ||
-      job.salaryMax === undefined ||
+      job.salaryMin == null ||
+      job.salaryMax == null ||
       job.salaryMin <= job.salaryMax,
     { error: 'salaryMax must be at least salaryMin', path: ['salaryMax'] },
   );

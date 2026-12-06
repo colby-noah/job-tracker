@@ -28,6 +28,30 @@ app.post('/api/jobs', async (req, res) => {
   res.status(201).json(job);
 });
 
+app.put('/api/jobs/:id', async (req, res) => {
+  const idResult = jobIdSchema.safeParse(req.params.id);
+  if (!idResult.success) {
+    return res.status(400).json(z.flattenError(idResult.error));
+  }
+
+  const bodyResult = newJobSchema.safeParse(req.body);
+  if (!bodyResult.success) {
+    return res.status(400).json(z.flattenError(bodyResult.error));
+  }
+
+  const [job] = await db
+    .update(jobs)
+    .set(bodyResult.data)
+    .where(eq(jobs.id, idResult.data))
+    .returning();
+
+  if (!job) {
+    return res.status(404).json({ error: 'No job found matching the id.' });
+  }
+
+  res.status(200).json(job);
+});
+
 app.delete('/api/jobs/:id', async (req, res) => {
   const result = jobIdSchema.safeParse(req.params.id);
   if (!result.success) {
