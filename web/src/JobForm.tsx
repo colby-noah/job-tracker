@@ -8,13 +8,14 @@ import {
 import type { SubmitEvent } from 'react';
 import { useState } from 'react';
 
-import type { ExperienceLevel, NewJob, WorkModel } from './types';
+import type { ExperienceLevel, Job, NewJob, WorkModel } from './types';
+
+type JobFormValues = Record<keyof NewJob, string>;
 
 interface JobFormProps {
   onSubmit: (job: NewJob) => Promise<boolean>;
+  job?: Job;
 }
-
-type JobFormValues = Record<keyof NewJob, string>;
 
 const salaryFieldSx = {
   flex: 1,
@@ -61,8 +62,23 @@ function optionalNumber(value: string): number | undefined {
   return isNaN(num) ? undefined : num;
 }
 
-export function JobForm({ onSubmit }: JobFormProps) {
-  const [values, setValues] = useState(emptyJobForm);
+function toFormValues(job: Job): JobFormValues {
+  return {
+    companyName: job.companyName,
+    title: job.title,
+    workModel: job.workModel,
+    experienceLevel: job.experienceLevel ?? '',
+    location: job.location ?? '',
+    postingUrl: job.postingUrl ?? '',
+    salaryMin: job.salaryMin?.toString() ?? '',
+    salaryMax: job.salaryMax?.toString() ?? '',
+    postedAt: job.postedAt ?? '',
+    appliedAt: job.appliedAt ?? '',
+  };
+}
+
+export function JobForm({ onSubmit, job }: JobFormProps) {
+  const [values, setValues] = useState(job ? toFormValues(job) : emptyJobForm);
   const [showErrors, setShowErrors] = useState(false);
 
   const updateField = (field: keyof JobFormValues, value: string) => {

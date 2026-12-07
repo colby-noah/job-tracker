@@ -66,9 +66,10 @@ describe('JobForm', () => {
 
     expect(screen.getByLabelText(/title/i)).toHaveValue('');
     expect(screen.getByLabelText(/company/i)).toHaveValue('');
+
     expect(
       screen.getByRole('combobox', { name: /work model/i }),
-    ).not.toHaveTextContent('Hybrid');
+    ).not.toHaveTextContent(new RegExp(requiredFields.workModel, 'i'));
   });
 
   it('keeps the values when saving fails', async () => {
@@ -83,9 +84,10 @@ describe('JobForm', () => {
     expect(screen.getByLabelText(/company/i)).toHaveValue(
       requiredFields.companyName,
     );
+
     expect(
       screen.getByRole('combobox', { name: /work model/i }),
-    ).toHaveTextContent('Hybrid');
+    ).toHaveTextContent(new RegExp(requiredFields.workModel, 'i'));
   });
 
   it('shows errors and does not call onSubmit when fields are empty', async () => {
@@ -168,5 +170,37 @@ describe('JobForm', () => {
       ...requiredFields,
       ...optionalFields,
     });
+  });
+
+  it('renders provided values on load', () => {
+    const onSubmit = vi.fn();
+    const job = { id: 1, ...requiredFields, ...optionalFields };
+
+    render(<JobForm onSubmit={onSubmit} job={job} />);
+
+    expect(screen.getByLabelText(/title/i)).toHaveValue(requiredFields.title);
+    expect(screen.getByLabelText(/company/i)).toHaveValue(
+      requiredFields.companyName,
+    );
+
+    expect(
+      screen.getByRole('combobox', { name: /work model/i }),
+    ).toHaveTextContent(new RegExp(requiredFields.workModel, 'i'));
+
+    expect(
+      screen.getByRole('combobox', { name: /experience level/i }),
+    ).toHaveTextContent(new RegExp(optionalFields.experienceLevel, 'i'));
+
+    expect(screen.getByLabelText(/location/i)).toHaveValue(
+      optionalFields.location,
+    );
+
+    expect(screen.getByLabelText(/min salary/i)).toHaveValue(
+      optionalFields.salaryMin,
+    );
+
+    expect(screen.getByLabelText(/posted date/i)).toHaveValue(
+      optionalFields.postedAt,
+    );
   });
 });
