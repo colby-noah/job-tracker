@@ -9,12 +9,12 @@ export const app = express();
 app.use(express.json());
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok' });
+  return res.json({ status: 'ok' });
 });
 
 app.get('/api/jobs', async (_req, res) => {
   const rows = await db.select().from(jobs);
-  res.json(rows);
+  return res.json(rows);
 });
 
 app.post('/api/jobs', async (req, res) => {
@@ -24,7 +24,7 @@ app.post('/api/jobs', async (req, res) => {
   }
 
   const [job] = await db.insert(jobs).values(result.data).returning();
-  res.status(201).json(job);
+  return res.status(201).json(job);
 });
 
 app.put('/api/jobs/:id', async (req, res) => {
@@ -48,7 +48,7 @@ app.put('/api/jobs/:id', async (req, res) => {
     return res.status(404).json({ error: 'Job not found' });
   }
 
-  res.json(job);
+  return res.json(job);
 });
 
 app.delete('/api/jobs/:id', async (req, res) => {
@@ -61,7 +61,7 @@ app.delete('/api/jobs/:id', async (req, res) => {
 
   const rowsDeleted = await db.delete(jobs).where(eq(jobs.id, id)).returning();
   if (rowsDeleted.length === 0) {
-    return res.sendStatus(404).json({ error: 'Job not found' });
+    return res.status(404).json({ error: 'Job not found' });
   }
 
   return res.sendStatus(204);
