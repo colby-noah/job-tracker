@@ -62,6 +62,7 @@ describe('POST /api/jobs', () => {
   ])('rejects $name', async ({ body, field }) => {
     const res = await request(app).post('/api/jobs').send(body);
     expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
     expect(res.body).toHaveProperty(['fieldErrors', field]);
 
     const rows = await db.select().from(jobs);
@@ -99,9 +100,15 @@ describe('PUT /api/jobs/:id', () => {
     expect(row.location).toBeNull();
   });
 
-  it('returns 404 when the id does not exist in the database', async () => {
+  it('returns 404 when the id does not exist', async () => {
     const res = await request(app).put('/api/jobs/999999').send(validJob);
     expect(res.status).toBe(404);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('returns 400 for an invalid id', async () => {
+    const res = await request(app).put('/api/jobs/abc').send(validJob);
+    expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
   });
 
@@ -112,6 +119,7 @@ describe('PUT /api/jobs/:id', () => {
 
     const res = await request(app).put(`/api/jobs/${job.id}`).send(updatedJob);
     expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
     expect(res.body).toHaveProperty(['fieldErrors', 'title']);
 
     const [row] = await db.select().from(jobs);
@@ -131,10 +139,12 @@ describe('DELETE /api/jobs/:id', () => {
   it('returns 404 when the id does not exist', async () => {
     const res = await request(app).delete('/api/jobs/999999');
     expect(res.status).toBe(404);
+    expect(res.body).toHaveProperty('error');
   });
 
   it('returns 400 for an invalid id', async () => {
     const res = await request(app).delete('/api/jobs/abc');
     expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
   });
 });
