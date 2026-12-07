@@ -15,6 +15,7 @@ import type { Job } from './types';
 interface JobCardProps {
   job: Job;
   onDelete: (id: number) => Promise<void>;
+  onEdit: (job: Job) => void;
 }
 
 interface DetailRowProps {
@@ -35,7 +36,7 @@ function DetailRow({ label, children }: DetailRowProps) {
   );
 }
 
-export function JobCard({ job, onDelete }: JobCardProps) {
+export function JobCard({ job, onDelete, onEdit }: JobCardProps) {
   const salary = formatSalary(job.salaryMin, job.salaryMax);
 
   return (
@@ -81,6 +82,9 @@ export function JobCard({ job, onDelete }: JobCardProps) {
         </Stack>
       </CardContent>
       <CardActions sx={{ justifyContent: 'flex-end' }}>
+        <Button size="small" onClick={() => onEdit(job)}>
+          Edit
+        </Button>
         <Button
           size="small"
           color="error"
