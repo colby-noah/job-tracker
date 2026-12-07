@@ -27,3 +27,10 @@ export const newJobSchema = z
   );
 
 export const jobIdSchema = z.coerce.number().int().positive();
+
+export function validationError(error: z.ZodError) {
+  return {
+    error: 'Invalid request',
+    fieldErrors: z.flattenError(error).fieldErrors,
+  };
+}
