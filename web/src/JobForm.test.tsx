@@ -2,14 +2,14 @@ import { render, screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { AddJobForm } from './AddJobForm';
+import { JobForm } from './JobForm';
 import type { NewJob } from './types';
 
 function setup(result = true) {
   const user = userEvent.setup();
   const onAdd = vi.fn().mockResolvedValue(result);
 
-  render(<AddJobForm onAdd={onAdd} />);
+  render(<JobForm onAdd={onAdd} />);
 
   return { user, onAdd };
 }
@@ -55,7 +55,7 @@ const optionalFields: Required<
   appliedAt: '2026-12-02',
 };
 
-describe('AddJobForm', () => {
+describe('JobForm', () => {
   it('calls onAdd with the entered values and clears the form', async () => {
     const { user, onAdd } = setup();
 

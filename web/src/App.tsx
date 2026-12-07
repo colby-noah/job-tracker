@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { type ReactNode, useEffect, useState } from 'react';
 
-import { AddJobForm } from './AddJobForm';
+import { JobForm } from './JobForm';
 import { JobList } from './JobList';
 import type { Job, NewJob } from './types';
 
@@ -131,7 +131,7 @@ export function App() {
           Add job
         </DialogTitle>
         <DialogContent sx={{ p: 2 }}>
-          <AddJobForm onAdd={handleAdd} />
+          <JobForm onAdd={handleAdd} />
           {addError && (
             <Alert severity="error" sx={{ mt: 2 }}>
               {addError}

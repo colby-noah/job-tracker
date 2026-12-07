@@ -10,7 +10,7 @@ import { useState } from 'react';
 
 import type { ExperienceLevel, NewJob, WorkModel } from './types';
 
-interface AddJobFormProps {
+interface JobFormProps {
   onAdd: (job: NewJob) => Promise<boolean>;
 }
 
@@ -61,7 +61,7 @@ function optionalNumber(value: string): number | undefined {
   return isNaN(num) ? undefined : num;
 }
 
-export function AddJobForm({ onAdd }: AddJobFormProps) {
+export function JobForm({ onAdd }: JobFormProps) {
   const [values, setValues] = useState(emptyJobForm);
   const [showErrors, setShowErrors] = useState(false);
 
