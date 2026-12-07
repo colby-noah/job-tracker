@@ -15,14 +15,19 @@ const job: Job = {
 function setup() {
   const user = userEvent.setup();
   const onDelete = vi.fn().mockResolvedValue(undefined);
+  const onEdit = vi.fn();
 
-  render(<JobCard job={job} onDelete={onDelete} />);
+  render(<JobCard job={job} onDelete={onDelete} onEdit={onEdit} />);
 
-  return { user, onDelete };
+  return { user, onDelete, onEdit };
 }
 
 function deleteJob(user: UserEvent) {
   return user.click(screen.getByRole('button', { name: /delete/i }));
+}
+
+function editJob(user: UserEvent) {
+  return user.click(screen.getByRole('button', { name: /edit/i }));
 }
 
 describe('JobCard', () => {
@@ -38,5 +43,13 @@ describe('JobCard', () => {
     const { onDelete } = setup();
 
     expect(onDelete).not.toHaveBeenCalled();
+  });
+
+  it('calls onEdit with the job when Edit is clicked', async () => {
+    const { user, onEdit } = setup();
+
+    await editJob(user);
+
+    expect(onEdit).toHaveBeenCalledWith(job);
   });
 });

@@ -6,9 +6,10 @@ import type { Job } from './types';
 interface JobListProps {
   jobs: Job[];
   onDelete: (id: number) => Promise<void>;
+  onEdit: (job: Job) => void;
 }
 
-export function JobList({ jobs, onDelete }: JobListProps) {
+export function JobList({ jobs, onDelete, onEdit }: JobListProps) {
   return (
     <Stack
       component="ul"
@@ -19,7 +20,7 @@ export function JobList({ jobs, onDelete }: JobListProps) {
     >
       {jobs.map((job) => (
         <li key={job.id}>
-          <JobCard job={job} onDelete={onDelete} />
+          <JobCard job={job} onDelete={onDelete} onEdit={onEdit} />
         </li>
       ))}
     </Stack>

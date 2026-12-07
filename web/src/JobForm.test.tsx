@@ -2,16 +2,16 @@ import { render, screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { AddJobForm } from './AddJobForm';
+import { JobForm } from './JobForm';
 import type { NewJob } from './types';
 
 function setup(result = true) {
   const user = userEvent.setup();
-  const onAdd = vi.fn().mockResolvedValue(result);
+  const onSubmit = vi.fn().mockResolvedValue(result);
 
-  render(<AddJobForm onAdd={onAdd} />);
+  render(<JobForm onSubmit={onSubmit} />);
 
-  return { user, onAdd };
+  return { user, onSubmit };
 }
 
 async function selectOption(user: UserEvent, label: RegExp, option: RegExp) {
@@ -55,41 +55,43 @@ const optionalFields: Required<
   appliedAt: '2026-12-02',
 };
 
-describe('AddJobForm', () => {
-  it('calls onAdd with the entered values and clears the form', async () => {
-    const { user, onAdd } = setup();
+describe('JobForm', () => {
+  it('calls onSubmit with the entered values and clears the form', async () => {
+    const { user, onSubmit } = setup();
 
     await fillForm(user, requiredFields);
     await submitForm(user);
 
-    expect(onAdd).toHaveBeenCalledWith(requiredFields);
+    expect(onSubmit).toHaveBeenCalledWith(requiredFields);
 
     expect(screen.getByLabelText(/title/i)).toHaveValue('');
     expect(screen.getByLabelText(/company/i)).toHaveValue('');
+
     expect(
       screen.getByRole('combobox', { name: /work model/i }),
-    ).not.toHaveTextContent('Hybrid');
+    ).not.toHaveTextContent(new RegExp(requiredFields.workModel, 'i'));
   });
 
   it('keeps the values when saving fails', async () => {
-    const { user, onAdd } = setup(false);
+    const { user, onSubmit } = setup(false);
 
     await fillForm(user, requiredFields);
     await submitForm(user);
 
-    expect(onAdd).toHaveBeenCalledWith(requiredFields);
+    expect(onSubmit).toHaveBeenCalledWith(requiredFields);
 
     expect(screen.getByLabelText(/title/i)).toHaveValue(requiredFields.title);
     expect(screen.getByLabelText(/company/i)).toHaveValue(
       requiredFields.companyName,
     );
+
     expect(
       screen.getByRole('combobox', { name: /work model/i }),
-    ).toHaveTextContent('Hybrid');
+    ).toHaveTextContent(new RegExp(requiredFields.workModel, 'i'));
   });
 
-  it('shows errors and does not call onAdd when fields are empty', async () => {
-    const { user, onAdd } = setup();
+  it('shows errors and does not call onSubmit when fields are empty', async () => {
+    const { user, onSubmit } = setup();
 
     await submitForm(user);
 
@@ -97,11 +99,11 @@ describe('AddJobForm', () => {
     expect(screen.getByText('Company is required.')).toBeInTheDocument();
     expect(screen.getByText('Work model is required.')).toBeInTheDocument();
 
-    expect(onAdd).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('treats whitespace-only input as empty', async () => {
-    const { user, onAdd } = setup();
+    const { user, onSubmit } = setup();
 
     await user.type(screen.getByLabelText(/title/i), '    ');
     await user.type(screen.getByLabelText(/company/i), '    ');
@@ -111,11 +113,11 @@ describe('AddJobForm', () => {
     expect(screen.getByText('Title is required.')).toBeInTheDocument();
     expect(screen.getByText('Company is required.')).toBeInTheDocument();
 
-    expect(onAdd).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('does not call onAdd when workModel is missing', async () => {
-    const { user, onAdd } = setup();
+  it('does not call onSubmit when workModel is missing', async () => {
+    const { user, onSubmit } = setup();
 
     await user.type(screen.getByLabelText(/title/i), 'Courier');
     await user.type(screen.getByLabelText(/company/i), 'Planet Express');
@@ -124,11 +126,11 @@ describe('AddJobForm', () => {
 
     expect(screen.getByText('Work model is required.')).toBeInTheDocument();
 
-    expect(onAdd).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('sends optional fields', async () => {
-    const { user, onAdd } = setup();
+    const { user, onSubmit } = setup();
 
     await fillForm(user, requiredFields);
 
@@ -164,9 +166,41 @@ describe('AddJobForm', () => {
 
     await submitForm(user);
 
-    expect(onAdd).toHaveBeenCalledWith({
+    expect(onSubmit).toHaveBeenCalledWith({
       ...requiredFields,
       ...optionalFields,
     });
+  });
+
+  it('renders provided values on load', () => {
+    const onSubmit = vi.fn();
+    const job = { id: 1, ...requiredFields, ...optionalFields };
+
+    render(<JobForm onSubmit={onSubmit} job={job} />);
+
+    expect(screen.getByLabelText(/title/i)).toHaveValue(requiredFields.title);
+    expect(screen.getByLabelText(/company/i)).toHaveValue(
+      requiredFields.companyName,
+    );
+
+    expect(
+      screen.getByRole('combobox', { name: /work model/i }),
+    ).toHaveTextContent(new RegExp(requiredFields.workModel, 'i'));
+
+    expect(
+      screen.getByRole('combobox', { name: /experience level/i }),
+    ).toHaveTextContent(new RegExp(optionalFields.experienceLevel, 'i'));
+
+    expect(screen.getByLabelText(/location/i)).toHaveValue(
+      optionalFields.location,
+    );
+
+    expect(screen.getByLabelText(/min salary/i)).toHaveValue(
+      optionalFields.salaryMin,
+    );
+
+    expect(screen.getByLabelText(/posted date/i)).toHaveValue(
+      optionalFields.postedAt,
+    );
   });
 });

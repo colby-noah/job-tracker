@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { type ReactNode, useEffect, useState } from 'react';
 
-import { AddJobForm } from './AddJobForm';
+import { JobForm } from './JobForm';
 import { JobList } from './JobList';
 import type { Job, NewJob } from './types';
 
@@ -20,9 +20,10 @@ export function App() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [addError, setAddError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [editingJob, setEditingJob] = useState<Job | null>(null);
 
   useEffect(() => {
     const loadJobs = async () => {
@@ -45,7 +46,7 @@ export function App() {
   }, []);
 
   const handleAdd = async (job: NewJob) => {
-    setAddError(null);
+    setSaveError(null);
     try {
       const res = await fetch('/api/jobs', {
         method: 'POST',
@@ -62,7 +63,7 @@ export function App() {
 
       return true;
     } catch {
-      setAddError('Failed to add job.');
+      setSaveError('Failed to add job.');
 
       return false;
     }
@@ -83,6 +84,39 @@ export function App() {
     }
   };
 
+  const handleEdit = async (id: number, job: NewJob) => {
+    setSaveError(null);
+    try {
+      const res = await fetch(`/api/jobs/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(5000),
+        body: JSON.stringify(job),
+      });
+      if (!res.ok) throw new Error('Failed to edit job.');
+
+      const updated = (await res.json()) as Job;
+
+      setJobs((prev) =>
+        prev.map((existing) => (existing.id === id ? updated : existing)),
+      );
+
+      setOpen(false);
+
+      return true;
+    } catch {
+      setSaveError('Failed to edit job.');
+
+      return false;
+    }
+  };
+
+  const handleOpenEdit = (job: Job) => {
+    setSaveError(null);
+    setEditingJob(job);
+    setOpen(true);
+  };
+
   let content: ReactNode;
   if (loading) {
     content = (
@@ -93,7 +127,9 @@ export function App() {
   } else if (error) {
     content = <Alert severity="error">{error}</Alert>;
   } else if (jobs.length > 0) {
-    content = <JobList jobs={jobs} onDelete={handleDelete} />;
+    content = (
+      <JobList jobs={jobs} onDelete={handleDelete} onEdit={handleOpenEdit} />
+    );
   } else {
     content = <Typography>No jobs yet.</Typography>;
   }
@@ -111,7 +147,8 @@ export function App() {
           <Button
             variant="contained"
             onClick={() => {
-              setAddError(null);
+              setSaveError(null);
+              setEditingJob(null);
               setOpen(true);
             }}
           >
@@ -128,13 +165,18 @@ export function App() {
         onClose={() => setOpen(false)}
       >
         <DialogTitle component="h2" variant="h5">
-          Add job
+          {editingJob ? 'Edit job' : 'Add job'}
         </DialogTitle>
         <DialogContent sx={{ p: 2 }}>
-          <AddJobForm onAdd={handleAdd} />
-          {addError && (
+          <JobForm
+            onSubmit={
+              editingJob ? (job) => handleEdit(editingJob.id, job) : handleAdd
+            }
+            job={editingJob ?? undefined}
+          />
+          {saveError && (
             <Alert severity="error" sx={{ mt: 2 }}>
-              {addError}
+              {saveError}
             </Alert>
           )}
         </DialogContent>
