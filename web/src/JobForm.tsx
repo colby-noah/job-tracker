@@ -11,7 +11,7 @@ import { useState } from 'react';
 import type { ExperienceLevel, NewJob, WorkModel } from './types';
 
 interface JobFormProps {
-  onAdd: (job: NewJob) => Promise<boolean>;
+  onSubmit: (job: NewJob) => Promise<boolean>;
 }
 
 type JobFormValues = Record<keyof NewJob, string>;
@@ -61,7 +61,7 @@ function optionalNumber(value: string): number | undefined {
   return isNaN(num) ? undefined : num;
 }
 
-export function JobForm({ onAdd }: JobFormProps) {
+export function JobForm({ onSubmit }: JobFormProps) {
   const [values, setValues] = useState(emptyJobForm);
   const [showErrors, setShowErrors] = useState(false);
 
@@ -97,7 +97,7 @@ export function JobForm({ onAdd }: JobFormProps) {
       appliedAt: optionalText(values.appliedAt),
     };
 
-    void onAdd(newJob).then((ok) => {
+    void onSubmit(newJob).then((ok) => {
       if (ok) {
         setShowErrors(false);
         setValues(emptyJobForm);

@@ -7,11 +7,11 @@ import type { NewJob } from './types';
 
 function setup(result = true) {
   const user = userEvent.setup();
-  const onAdd = vi.fn().mockResolvedValue(result);
+  const onSubmit = vi.fn().mockResolvedValue(result);
 
-  render(<JobForm onAdd={onAdd} />);
+  render(<JobForm onSubmit={onSubmit} />);
 
-  return { user, onAdd };
+  return { user, onSubmit };
 }
 
 async function selectOption(user: UserEvent, label: RegExp, option: RegExp) {
@@ -56,13 +56,13 @@ const optionalFields: Required<
 };
 
 describe('JobForm', () => {
-  it('calls onAdd with the entered values and clears the form', async () => {
-    const { user, onAdd } = setup();
+  it('calls onSubmit with the entered values and clears the form', async () => {
+    const { user, onSubmit } = setup();
 
     await fillForm(user, requiredFields);
     await submitForm(user);
 
-    expect(onAdd).toHaveBeenCalledWith(requiredFields);
+    expect(onSubmit).toHaveBeenCalledWith(requiredFields);
 
     expect(screen.getByLabelText(/title/i)).toHaveValue('');
     expect(screen.getByLabelText(/company/i)).toHaveValue('');
@@ -72,12 +72,12 @@ describe('JobForm', () => {
   });
 
   it('keeps the values when saving fails', async () => {
-    const { user, onAdd } = setup(false);
+    const { user, onSubmit } = setup(false);
 
     await fillForm(user, requiredFields);
     await submitForm(user);
 
-    expect(onAdd).toHaveBeenCalledWith(requiredFields);
+    expect(onSubmit).toHaveBeenCalledWith(requiredFields);
 
     expect(screen.getByLabelText(/title/i)).toHaveValue(requiredFields.title);
     expect(screen.getByLabelText(/company/i)).toHaveValue(
@@ -88,8 +88,8 @@ describe('JobForm', () => {
     ).toHaveTextContent('Hybrid');
   });
 
-  it('shows errors and does not call onAdd when fields are empty', async () => {
-    const { user, onAdd } = setup();
+  it('shows errors and does not call onSubmit when fields are empty', async () => {
+    const { user, onSubmit } = setup();
 
     await submitForm(user);
 
@@ -97,11 +97,11 @@ describe('JobForm', () => {
     expect(screen.getByText('Company is required.')).toBeInTheDocument();
     expect(screen.getByText('Work model is required.')).toBeInTheDocument();
 
-    expect(onAdd).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('treats whitespace-only input as empty', async () => {
-    const { user, onAdd } = setup();
+    const { user, onSubmit } = setup();
 
     await user.type(screen.getByLabelText(/title/i), '    ');
     await user.type(screen.getByLabelText(/company/i), '    ');
@@ -111,11 +111,11 @@ describe('JobForm', () => {
     expect(screen.getByText('Title is required.')).toBeInTheDocument();
     expect(screen.getByText('Company is required.')).toBeInTheDocument();
 
-    expect(onAdd).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('does not call onAdd when workModel is missing', async () => {
-    const { user, onAdd } = setup();
+  it('does not call onSubmit when workModel is missing', async () => {
+    const { user, onSubmit } = setup();
 
     await user.type(screen.getByLabelText(/title/i), 'Courier');
     await user.type(screen.getByLabelText(/company/i), 'Planet Express');
@@ -124,11 +124,11 @@ describe('JobForm', () => {
 
     expect(screen.getByText('Work model is required.')).toBeInTheDocument();
 
-    expect(onAdd).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('sends optional fields', async () => {
-    const { user, onAdd } = setup();
+    const { user, onSubmit } = setup();
 
     await fillForm(user, requiredFields);
 
@@ -164,7 +164,7 @@ describe('JobForm', () => {
 
     await submitForm(user);
 
-    expect(onAdd).toHaveBeenCalledWith({
+    expect(onSubmit).toHaveBeenCalledWith({
       ...requiredFields,
       ...optionalFields,
     });

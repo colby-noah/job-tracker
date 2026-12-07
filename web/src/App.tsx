@@ -131,7 +131,7 @@ export function App() {
           Add job
         </DialogTitle>
         <DialogContent sx={{ p: 2 }}>
-          <JobForm onAdd={handleAdd} />
+          <JobForm onSubmit={handleAdd} />
           {addError && (
             <Alert severity="error" sx={{ mt: 2 }}>
               {addError}
