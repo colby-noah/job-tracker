@@ -83,7 +83,10 @@ export function App() {
 
   return (
     <>
-      <AppBar position="sticky">
+      <AppBar
+        position="sticky"
+        sx={{ borderBottom: 2, borderColor: 'primary.main' }}
+      >
         <Toolbar>
           <Typography component="h1" variant="h6" sx={{ flexGrow: 1 }}>
             Job Tracker
