@@ -1,5 +1,6 @@
 import {
   Alert,
+  AppBar,
   Box,
   Button,
   CircularProgress,
@@ -7,7 +8,7 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
-  Stack,
+  Toolbar,
   Typography,
 } from '@mui/material';
 import { type ReactNode, useState } from 'react';
@@ -81,17 +82,15 @@ export function App() {
   }
 
   return (
-    <Container component="main" sx={{ py: 3 }}>
-      <Typography component="h1" variant="h4" gutterBottom>
-        Job Tracker
-      </Typography>
-      <section>
-        <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 2 }}>
-          <Typography component="h2" variant="h5">
-            Saved jobs
+    <>
+      <AppBar position="sticky">
+        <Toolbar>
+          <Typography component="h1" variant="h6" sx={{ flexGrow: 1 }}>
+            Job Tracker
           </Typography>
           <Button
-            variant="contained"
+            variant="outlined"
+            color="inherit"
             onClick={() => {
               setSaveError(null);
               setEditingJob(null);
@@ -100,33 +99,35 @@ export function App() {
           >
             Add job
           </Button>
-        </Stack>
+        </Toolbar>
+      </AppBar>
+      <Container component="main" sx={{ py: 3 }}>
         {deleteError && <Alert severity="error">{deleteError}</Alert>}
         {content}
-      </section>
-      <Dialog
-        fullWidth
-        maxWidth="sm"
-        open={open}
-        onClose={() => setOpen(false)}
-      >
-        <DialogTitle component="h2" variant="h5">
-          {editingJob ? 'Edit job' : 'Add job'}
-        </DialogTitle>
-        <DialogContent sx={{ p: 2 }}>
-          <JobForm
-            onSubmit={
-              editingJob ? (job) => handleEdit(editingJob.id, job) : handleAdd
-            }
-            job={editingJob ?? undefined}
-          />
-          {saveError && (
-            <Alert severity="error" sx={{ mt: 2 }}>
-              {saveError}
-            </Alert>
-          )}
-        </DialogContent>
-      </Dialog>
-    </Container>
+        <Dialog
+          fullWidth
+          maxWidth="sm"
+          open={open}
+          onClose={() => setOpen(false)}
+        >
+          <DialogTitle component="h2" variant="h5">
+            {editingJob ? 'Edit job' : 'Add job'}
+          </DialogTitle>
+          <DialogContent sx={{ p: 2 }}>
+            <JobForm
+              onSubmit={
+                editingJob ? (job) => handleEdit(editingJob.id, job) : handleAdd
+              }
+              job={editingJob ?? undefined}
+            />
+            {saveError && (
+              <Alert severity="error" sx={{ mt: 2 }}>
+                {saveError}
+              </Alert>
+            )}
+          </DialogContent>
+        </Dialog>
+      </Container>
+    </>
   );
 }
