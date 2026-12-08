@@ -40,8 +40,12 @@ export function JobCard({ job, onDelete, onEdit }: JobCardProps) {
   const salary = formatSalary(job.salaryMin, job.salaryMax);
 
   return (
-    <Card component="article" variant="outlined">
-      <CardContent>
+    <Card
+      component="article"
+      variant="outlined"
+      sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}
+    >
+      <CardContent sx={{ flexGrow: 1 }}>
         <Stack spacing={1} useFlexGap>
           <Stack
             component="header"
