@@ -1,4 +1,4 @@
-import { Stack } from '@mui/material';
+import { Grid } from '@mui/material';
 
 import { JobCard } from './JobCard';
 import type { Job } from './types';
@@ -11,18 +11,17 @@ interface JobListProps {
 
 export function JobList({ jobs, onDelete, onEdit }: JobListProps) {
   return (
-    <Stack
+    <Grid
+      container
       component="ul"
-      direction="row"
       spacing={3}
-      useFlexGap
-      sx={{ flexWrap: 'wrap', listStyle: 'none', p: 0 }}
+      sx={{ listStyle: 'none', p: 0, m: 0 }}
     >
       {jobs.map((job) => (
-        <li key={job.id}>
+        <Grid component="li" size={{ xs: 12, sm: 6, md: 4 }} key={job.id}>
           <JobCard job={job} onDelete={onDelete} onEdit={onEdit} />
-        </li>
+        </Grid>
       ))}
-    </Stack>
+    </Grid>
   );
 }
