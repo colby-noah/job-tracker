@@ -1,27 +1,29 @@
 # job-tracker
+
 [![CI](https://github.com/colby-noah/job-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/colby-noah/job-tracker/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/github/colby-noah/job-tracker/graph/badge.svg?token=QILCMMGSFG)](https://codecov.io/github/colby-noah/job-tracker)
 
 A job application tracking web app (in progress). Frontend: React + TypeScript. Backend: Express + PostgreSQL.
 
 ## Tech stack
 
-* TypeScript
-* React
-* Vite
-* Vitest
-* Express
-* PostgreSQL
-* Drizzle
-* Docker
-* ESLint + Prettier
-* GitHub Actions
+- TypeScript
+- React
+- Vite
+- Vitest
+- Express
+- PostgreSQL
+- Drizzle
+- Docker
+- ESLint + Prettier
+- GitHub Actions
 
 ## Getting started
 
 ### Prerequisites
 
-* Node 24
-* Docker
+- Node 24
+- Docker
 
 ### Web
 
