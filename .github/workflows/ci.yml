@@ -30,7 +30,12 @@ jobs:
       - name: Build
         run: npm run build
       - name: Test
-        run: npm run test:run
+        run: npm run test:run -- --coverage
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          flags: web
 
   api:
     defaults:
@@ -46,7 +51,7 @@ jobs:
           POSTGRES_DB: tracker_test
           POSTGRES_USER: tracker
           POSTGRES_PASSWORD: tracker
-        ports: ['5433:5432']
+        ports: ["5433:5432"]
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -74,4 +79,9 @@ jobs:
         env:
           DATABASE_URL: postgres://tracker:tracker@localhost:5433/tracker_test
       - name: Test
-        run: npm run test:run
+        run: npm run test:run -- --coverage
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          flags: api
