@@ -1,4 +1,5 @@
 # job-tracker
+[![CI](https://github.com/colby-noah/job-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/colby-noah/job-tracker/actions/workflows/ci.yml)
 
 A job application tracking web app (in progress). Frontend: React + TypeScript. Backend: Express + PostgreSQL.
 
