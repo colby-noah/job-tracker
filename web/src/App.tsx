@@ -10,61 +10,28 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { JobForm } from './JobForm';
 import { JobList } from './JobList';
 import type { Job, NewJob } from './types';
+import { useJobs } from './useJobs';
 
 export function App() {
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { jobs, loading, error, addJob, updateJob, deleteJob } = useJobs();
   const [saveError, setSaveError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
 
-  useEffect(() => {
-    const loadJobs = async () => {
-      try {
-        const res = await fetch('/api/jobs', {
-          signal: AbortSignal.timeout(5000),
-        });
-        if (!res.ok) throw new Error('Failed to load jobs.');
-
-        const data = (await res.json()) as Job[];
-        setJobs(data);
-      } catch {
-        setError('Could not load jobs. Try again later.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    void loadJobs();
-  }, []);
-
   const handleAdd = async (job: NewJob) => {
     setSaveError(null);
     try {
-      const res = await fetch('/api/jobs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(5000),
-        body: JSON.stringify(job),
-      });
-      if (!res.ok) throw new Error('Failed to add job.');
-
-      const created = (await res.json()) as Job;
-      setJobs((prev) => [...prev, created]);
-
+      await addJob(job);
       setOpen(false);
-
       return true;
     } catch {
       setSaveError('Failed to add job.');
-
       return false;
     }
   };
@@ -72,13 +39,7 @@ export function App() {
   const handleDelete = async (id: number) => {
     setDeleteError(null);
     try {
-      const res = await fetch(`/api/jobs/${id}`, {
-        method: 'DELETE',
-        signal: AbortSignal.timeout(5000),
-      });
-      if (!res.ok) throw new Error('Failed to delete job.');
-
-      setJobs((prev) => prev.filter((job) => job.id !== id));
+      await deleteJob(id);
     } catch {
       setDeleteError('Failed to delete job.');
     }
@@ -87,26 +48,11 @@ export function App() {
   const handleEdit = async (id: number, job: NewJob) => {
     setSaveError(null);
     try {
-      const res = await fetch(`/api/jobs/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(5000),
-        body: JSON.stringify(job),
-      });
-      if (!res.ok) throw new Error('Failed to edit job.');
-
-      const updated = (await res.json()) as Job;
-
-      setJobs((prev) =>
-        prev.map((existing) => (existing.id === id ? updated : existing)),
-      );
-
+      await updateJob(id, job);
       setOpen(false);
-
       return true;
     } catch {
       setSaveError('Failed to edit job.');
-
       return false;
     }
   };
