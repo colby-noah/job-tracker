@@ -1,4 +1,14 @@
-import { date, integer, pgEnum, pgTable, text } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { uniqueIndex } from 'drizzle-orm/gel-core';
+import {
+  date,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 export const workModel = pgEnum('work_model', ['onsite', 'hybrid', 'remote']);
 export const experienceLevel = pgEnum('experience_level', [
@@ -20,3 +30,20 @@ export const jobs = pgTable('jobs', {
   postedAt: date('posted_at'),
   appliedAt: date('applied_at'),
 });
+
+export const users = pgTable(
+  'users',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    email: text('email').notNull(),
+    passwordHash: text('password_hash').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('users_email_lower_idx').on(sql`lower(${table.email})`),
+  ],
+);
