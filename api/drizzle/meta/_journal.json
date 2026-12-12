@@ -15,6 +15,13 @@
       "when": 1797050704993,
       "tag": "0001_ancient_leper_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797054836966,
+      "tag": "0002_boring_rattler",
+      "breakpoints": true
     }
   ]
 }

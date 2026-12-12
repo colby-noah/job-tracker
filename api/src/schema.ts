@@ -1,5 +1,4 @@
 import { sql } from 'drizzle-orm';
-import { uniqueIndex } from 'drizzle-orm/gel-core';
 import {
   date,
   integer,
@@ -7,6 +6,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
