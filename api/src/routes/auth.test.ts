@@ -46,4 +46,30 @@ describe('POST /api/auth/register', () => {
     expect(resSecond.status).toBe(409);
     expect(resSecond.body).toHaveProperty('error');
   });
+
+  it.each([
+    {
+      name: 'password too short',
+      body: { ...validUserReq, password: 'short' },
+      field: 'password',
+    },
+    {
+      name: 'missing password',
+      body: { email: validUserReq.email },
+      field: 'password',
+    },
+    {
+      name: 'bad email',
+      body: { ...validUserReq, email: 'not-an-email' },
+      field: 'email',
+    },
+  ])('rejects $name', async ({ body, field }) => {
+    const res = await request(app).post('/api/auth/register').send(body);
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+    expect(res.body).toHaveProperty(['fieldErrors', field]);
+
+    const rows = await db.select().from(users);
+    expect(rows).toEqual([]);
+  });
 });
