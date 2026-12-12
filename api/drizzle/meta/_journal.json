@@ -8,6 +8,20 @@
       "when": 1796092716568,
       "tag": "0000_mighty_thunderball",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797050704993,
+      "tag": "0001_ancient_leper_queen",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797054836966,
+      "tag": "0002_boring_rattler",
+      "breakpoints": true
     }
   ]
 }

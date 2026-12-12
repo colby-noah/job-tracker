@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     env: {
       DATABASE_URL: 'postgres://tracker:tracker@localhost:5433/tracker_test',
+      JWT_SECRET: 'test-secret',
     },
   },
 });
