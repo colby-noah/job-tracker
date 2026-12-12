@@ -28,6 +28,11 @@ export const newJobSchema = z
 
 export const jobIdSchema = z.coerce.number().int().positive();
 
+export const registerSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+  password: z.string().min(8).max(128),
+});
+
 export function validationError(error: z.ZodError) {
   return {
     error: 'Invalid request',
