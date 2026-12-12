@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser';
 import { eq } from 'drizzle-orm';
 import express from 'express';
 
@@ -8,6 +9,7 @@ import { jobIdSchema, newJobSchema, validationError } from './validation.js';
 
 export const app = express();
 app.use(express.json());
+app.use(cookieParser());
 app.use('/api/auth', authRouter);
 
 app.get('/api/health', (_req, res) => {

@@ -20,6 +20,13 @@ async function registerUser() {
   expect(res.status).toBe(201);
 }
 
+async function loginAgent() {
+  await registerUser();
+  const agent = request.agent(app);
+  await agent.post('/api/auth/login').send(validUserReq);
+  return agent;
+}
+
 describe('POST /api/auth/register', () => {
   it('registers a new user', async () => {
     const res = await request(app)
@@ -106,5 +113,42 @@ describe('POST /api/auth/login', () => {
     const res = await request(app).post('/api/auth/login').send(validUserReq);
     expect(res.status).toBe(401);
     expect(res.body).toEqual(invalidCredentials);
+  });
+});
+
+describe('POST /api/auth/logout', () => {
+  it('logs a user out', async () => {
+    const res = await request(app).post('/api/auth/logout');
+    expect(res.status).toBe(204);
+
+    const [cookie] = res.get('Set-Cookie') ?? [];
+    expect(cookie).toMatch(/^token=;/);
+    expect(cookie).toContain('Expires=Thu, 01 Jan 1970');
+  });
+});
+
+describe('GET /api/auth/me', () => {
+  it('returns details for a logged in user', async () => {
+    const agent = await loginAgent();
+
+    const res = await agent.get('/api/auth/me');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('id');
+    expect(res.body).toHaveProperty('email', validUserReq.email);
+  });
+
+  it('returns 401 without a cookie', async () => {
+    const res = await request(app).get('/api/auth/me');
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('returns 401 after logout', async () => {
+    const agent = await loginAgent();
+    await agent.post('/api/auth/logout');
+
+    const res = await agent.get('/api/auth/me');
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty('error');
   });
 });
