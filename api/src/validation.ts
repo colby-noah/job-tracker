@@ -33,6 +33,11 @@ export const registerSchema = z.object({
   password: z.string().min(8).max(128),
 });
 
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+  password: z.string().min(1).max(128),
+});
+
 export function validationError(error: z.ZodError) {
   return {
     error: 'Invalid request',

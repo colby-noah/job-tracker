@@ -15,6 +15,11 @@ const validUserReq = {
   password: 'crowbar123',
 };
 
+async function registerUser() {
+  const res = await request(app).post('/api/auth/register').send(validUserReq);
+  expect(res.status).toBe(201);
+}
+
 describe('POST /api/auth/register', () => {
   it('registers a new user', async () => {
     const res = await request(app)
@@ -35,16 +40,13 @@ describe('POST /api/auth/register', () => {
   });
 
   it('returns 409 on duplicate emails', async () => {
-    const resFirst = await request(app)
-      .post('/api/auth/register')
-      .send(validUserReq);
-    expect(resFirst.status).toBe(201);
+    await registerUser();
 
-    const resSecond = await request(app)
+    const res = await request(app)
       .post('/api/auth/register')
       .send({ ...validUserReq, email: validUserReq.email.toUpperCase() });
-    expect(resSecond.status).toBe(409);
-    expect(resSecond.body).toHaveProperty('error');
+    expect(res.status).toBe(409);
+    expect(res.body).toHaveProperty('error');
   });
 
   it.each([
@@ -71,5 +73,38 @@ describe('POST /api/auth/register', () => {
 
     const rows = await db.select().from(users);
     expect(rows).toEqual([]);
+  });
+});
+
+describe('POST /api/auth/login', () => {
+  const invalidCredentials = { error: 'Invalid email or password.' };
+
+  it('logs a user in', async () => {
+    await registerUser();
+
+    const res = await request(app).post('/api/auth/login').send(validUserReq);
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('id');
+    expect(res.body).toHaveProperty('email');
+
+    const [cookie] = res.get('Set-Cookie') ?? [];
+    expect(cookie).toMatch(/^token=/);
+    expect(cookie).toContain('HttpOnly');
+  });
+
+  it('returns 401 on wrong password', async () => {
+    await registerUser();
+
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ ...validUserReq, password: 'wrong-password' });
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual(invalidCredentials);
+  });
+
+  it('returns 401 on unknown email', async () => {
+    const res = await request(app).post('/api/auth/login').send(validUserReq);
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual(invalidCredentials);
   });
 });
