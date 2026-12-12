@@ -10,22 +10,40 @@ beforeEach(async () => {
   await db.delete(users);
 });
 
+const validUserReq = {
+  email: 'gordon@blackmesa.example',
+  password: 'crowbar123',
+};
+
 describe('POST /api/auth/register', () => {
   it('registers a new user', async () => {
-    const email = 'gordon@blackmesa.example';
-    const password = 'crowbar123';
-
     const res = await request(app)
       .post('/api/auth/register')
-      .send({ email, password });
+      .send(validUserReq);
     expect(res.status).toBe(201);
 
-    const [row] = await db.select().from(users).where(eq(users.email, email));
-    expect(row.passwordHash).not.toBe(password);
+    const [row] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, validUserReq.email));
+    expect(row.passwordHash).not.toBe(validUserReq.password);
     expect(row.passwordHash).toMatch(/^\$argon2id\$/);
 
     expect(res.body).toHaveProperty('id', row.id);
     expect(res.body).toHaveProperty('email', row.email);
     expect(res.body).not.toHaveProperty('passwordHash');
+  });
+
+  it('returns 409 on duplicate emails', async () => {
+    const resFirst = await request(app)
+      .post('/api/auth/register')
+      .send(validUserReq);
+    expect(resFirst.status).toBe(201);
+
+    const resSecond = await request(app)
+      .post('/api/auth/register')
+      .send({ ...validUserReq, email: validUserReq.email.toUpperCase() });
+    expect(resSecond.status).toBe(409);
+    expect(resSecond.body).toHaveProperty('error');
   });
 });

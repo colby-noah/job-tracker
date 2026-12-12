@@ -1,4 +1,5 @@
 import { hash } from '@node-rs/argon2';
+import { DrizzleQueryError } from 'drizzle-orm';
 import { Router } from 'express';
 
 import { db } from '../db.js';
@@ -16,9 +17,19 @@ authRouter.post('/register', async (req, res) => {
   const { email, password } = result.data;
   const passwordHash = await hash(password);
 
-  const [user] = await db
-    .insert(users)
-    .values({ email, passwordHash })
-    .returning({ id: users.id, email: users.email });
-  return res.status(201).json(user);
+  try {
+    const [user] = await db
+      .insert(users)
+      .values({ email, passwordHash })
+      .returning({ id: users.id, email: users.email });
+    return res.status(201).json(user);
+  } catch (err) {
+    if (
+      err instanceof DrizzleQueryError &&
+      (err.cause as { code?: string })?.code === '23505'
+    ) {
+      return res.status(409).json({ error: 'Email is already registered.' });
+    }
+    throw err;
+  }
 });
