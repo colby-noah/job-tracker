@@ -3,10 +3,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { app } from '../app.js';
 import { db } from '../db.js';
-import { jobs } from '../schema.js';
+import { jobs, users } from '../schema.js';
+import { loginAgent } from '../test-utils.js';
 
 beforeEach(async () => {
   await db.delete(jobs);
+  await db.delete(users);
 });
 
 const validJob: typeof jobs.$inferInsert = {
@@ -20,21 +22,30 @@ describe('GET /api/jobs', () => {
   it('returns all jobs', async () => {
     await db.insert(jobs).values(validJob);
 
-    const res = await request(app).get('/api/jobs');
+    const agent = await loginAgent();
+    const res = await agent.get('/api/jobs');
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject([validJob]);
   });
 
   it('returns an empty array when there are no jobs', async () => {
-    const res = await request(app).get('/api/jobs');
+    const agent = await loginAgent();
+    const res = await agent.get('/api/jobs');
     expect(res.status).toBe(200);
     expect(res.body).toEqual([]);
+  });
+
+  it('returns 401 without a login', async () => {
+    const res = await request(app).get('/api/jobs');
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty('error');
   });
 });
 
 describe('POST /api/jobs', () => {
   it('inserts a job', async () => {
-    const res = await request(app).post('/api/jobs').send(validJob);
+    const agent = await loginAgent();
+    const res = await agent.post('/api/jobs').send(validJob);
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject(validJob);
     expect(res.body).toHaveProperty('id', expect.any(Number));
@@ -60,7 +71,8 @@ describe('POST /api/jobs', () => {
       field: 'salaryMax',
     },
   ])('rejects $name', async ({ body, field }) => {
-    const res = await request(app).post('/api/jobs').send(body);
+    const agent = await loginAgent();
+    const res = await agent.post('/api/jobs').send(body);
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
     expect(res.body).toHaveProperty(['fieldErrors', field]);
@@ -76,7 +88,8 @@ describe('PUT /api/jobs/:id', () => {
 
     const updatedJob = { ...validJob, title: 'Spice Analyst' };
 
-    const res = await request(app).put(`/api/jobs/${job.id}`).send(updatedJob);
+    const agent = await loginAgent();
+    const res = await agent.put(`/api/jobs/${job.id}`).send(updatedJob);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject(updatedJob);
     expect(res.body).toHaveProperty('id', job.id);
@@ -91,7 +104,8 @@ describe('PUT /api/jobs/:id', () => {
       .values({ ...validJob, location: 'Arakis' })
       .returning();
 
-    const res = await request(app).put(`/api/jobs/${job.id}`).send(validJob);
+    const agent = await loginAgent();
+    const res = await agent.put(`/api/jobs/${job.id}`).send(validJob);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject(validJob);
     expect(res.body).toHaveProperty('id', job.id);
@@ -101,13 +115,15 @@ describe('PUT /api/jobs/:id', () => {
   });
 
   it('returns 404 when the id does not exist', async () => {
-    const res = await request(app).put('/api/jobs/999999').send(validJob);
+    const agent = await loginAgent();
+    const res = await agent.put('/api/jobs/999999').send(validJob);
     expect(res.status).toBe(404);
     expect(res.body).toHaveProperty('error');
   });
 
   it('returns 400 for an invalid id', async () => {
-    const res = await request(app).put('/api/jobs/abc').send(validJob);
+    const agent = await loginAgent();
+    const res = await agent.put('/api/jobs/abc').send(validJob);
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
   });
@@ -117,7 +133,8 @@ describe('PUT /api/jobs/:id', () => {
 
     const updatedJob = { ...validJob, title: '' };
 
-    const res = await request(app).put(`/api/jobs/${job.id}`).send(updatedJob);
+    const agent = await loginAgent();
+    const res = await agent.put(`/api/jobs/${job.id}`).send(updatedJob);
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
     expect(res.body).toHaveProperty(['fieldErrors', 'title']);
@@ -131,19 +148,22 @@ describe('DELETE /api/jobs/:id', () => {
   it('deletes a job', async () => {
     const [job] = await db.insert(jobs).values(validJob).returning();
 
-    const res = await request(app).delete(`/api/jobs/${job.id}`);
+    const agent = await loginAgent();
+    const res = await agent.delete(`/api/jobs/${job.id}`);
     expect(res.status).toBe(204);
     expect(await db.select().from(jobs)).toEqual([]);
   });
 
   it('returns 404 when the id does not exist', async () => {
-    const res = await request(app).delete('/api/jobs/999999');
+    const agent = await loginAgent();
+    const res = await agent.delete('/api/jobs/999999');
     expect(res.status).toBe(404);
     expect(res.body).toHaveProperty('error');
   });
 
   it('returns 400 for an invalid id', async () => {
-    const res = await request(app).delete('/api/jobs/abc');
+    const agent = await loginAgent();
+    const res = await agent.delete('/api/jobs/abc');
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
   });

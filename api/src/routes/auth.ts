@@ -1,15 +1,13 @@
 import { hash, verify } from '@node-rs/argon2';
 import { DrizzleQueryError, eq } from 'drizzle-orm';
 import { CookieOptions, Router } from 'express';
-import { jwtVerify, SignJWT } from 'jose';
 
+import { notLoggedIn, signToken, verifyToken } from '../auth.js';
 import { db } from '../db.js';
 import { users } from '../schema.js';
 import { loginSchema, registerSchema, validationError } from '../validation.js';
 
 export const authRouter = Router();
-
-const notLoggedIn = { error: 'Not logged in.' };
 
 const cookieOptions: CookieOptions = {
   httpOnly: true,
@@ -17,23 +15,6 @@ const cookieOptions: CookieOptions = {
   secure: process.env.NODE_ENV === 'production',
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
-
-const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-
-// Signs a 7-day HS256 JWT whose subject is the user id
-export function signToken(userId: string) {
-  return new SignJWT()
-    .setProtectedHeader({ alg: 'HS256' })
-    .setSubject(userId)
-    .setIssuedAt()
-    .setExpirationTime('7d')
-    .sign(secret);
-}
-
-export async function verifyToken(token: string) {
-  const { payload } = await jwtVerify(token, secret, { algorithms: ['HS256'] });
-  return payload.sub;
-}
 
 authRouter.post('/register', async (req, res) => {
   const result = registerSchema.safeParse(req.body);
