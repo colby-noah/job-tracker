@@ -22,6 +22,13 @@
       "when": 1797054836966,
       "tag": "0002_boring_rattler",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797148948520,
+      "tag": "0003_crazy_wolfsbane",
+      "breakpoints": true
     }
   ]
 }

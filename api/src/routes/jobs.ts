@@ -18,7 +18,10 @@ jobRouter.post('/', async (req, res) => {
     return res.status(400).json(validationError(result.error));
   }
 
-  const [job] = await db.insert(jobs).values(result.data).returning();
+  const [job] = await db
+    .insert(jobs)
+    .values({ ...result.data, userId: res.locals.userId })
+    .returning();
   return res.status(201).json(job);
 });
 

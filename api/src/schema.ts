@@ -19,6 +19,9 @@ export const experienceLevel = pgEnum('experience_level', [
 
 export const jobs = pgTable('jobs', {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
   title: text().notNull(),
   companyName: text('company_name').notNull(),
   workModel: workModel('work_model').notNull(),

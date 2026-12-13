@@ -113,7 +113,7 @@ describe('POST /api/auth/logout', () => {
 
 describe('GET /api/auth/me', () => {
   it('returns details for a logged in user', async () => {
-    const agent = await loginAgent();
+    const { agent } = await loginAgent();
 
     const res = await agent.get('/api/auth/me');
     expect(res.status).toBe(200);
@@ -128,7 +128,7 @@ describe('GET /api/auth/me', () => {
   });
 
   it('returns 401 after logout', async () => {
-    const agent = await loginAgent();
+    const { agent } = await loginAgent();
     await agent.post('/api/auth/logout');
 
     const res = await agent.get('/api/auth/me');
