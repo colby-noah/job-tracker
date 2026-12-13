@@ -1,9 +1,9 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { app } from './app.js';
-import { db } from './db.js';
-import { jobs } from './schema.js';
+import { app } from '../app.js';
+import { db } from '../db.js';
+import { jobs } from '../schema.js';
 
 beforeEach(async () => {
   await db.delete(jobs);
