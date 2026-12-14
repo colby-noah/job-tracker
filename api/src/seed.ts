@@ -1,7 +1,9 @@
-import { db } from './db.js';
-import { jobs } from './schema.js';
+import { hash } from '@node-rs/argon2';
 
-const seedJobs: (typeof jobs.$inferInsert)[] = [
+import { db } from './db.js';
+import { jobs, users } from './schema.js';
+
+const seedJobs: Omit<typeof jobs.$inferInsert, 'userId'>[] = [
   {
     title: 'Science Team Member',
     companyName: 'Black Mesa',
@@ -46,9 +48,21 @@ const seedJobs: (typeof jobs.$inferInsert)[] = [
   },
 ];
 
+const passwordHash = await hash('demo-password');
+
 await db.transaction(async (tx) => {
   await tx.delete(jobs);
-  await tx.insert(jobs).values(seedJobs);
+  await tx.delete(users);
+  const [demoUser] = await tx
+    .insert(users)
+    .values({
+      email: 'demo@tracker.example',
+      passwordHash,
+    })
+    .returning({ id: users.id });
+  await tx
+    .insert(jobs)
+    .values(seedJobs.map((job) => ({ ...job, userId: demoUser.id })));
 });
 
 await db.$client.end();
