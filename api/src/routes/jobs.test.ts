@@ -1,10 +1,11 @@
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { app } from '../app.js';
 import { db } from '../db.js';
 import { jobs, users } from '../schema.js';
-import { loginAgent } from '../test-utils.js';
+import { loginAgent, otherUserReq } from '../test-utils.js';
 
 beforeEach(async () => {
   await db.delete(jobs);
@@ -175,5 +176,45 @@ describe('DELETE /api/jobs/:id', () => {
     const res = await agent.delete('/api/jobs/abc');
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
+  });
+});
+
+describe('job isolation', () => {
+  let ownerJobId: number;
+  let otherUser: Awaited<ReturnType<typeof loginAgent>>['agent'];
+
+  beforeEach(async () => {
+    const { agent } = await loginAgent();
+    const res = await agent.post('/api/jobs').send(validJob);
+    expect(res.status).toBe(201);
+    ownerJobId = (res.body as { id: number }).id;
+
+    ({ agent: otherUser } = await loginAgent(otherUserReq));
+  });
+
+  it('does not let a user see jobs that are not theirs', async () => {
+    const res = await otherUser.get('/api/jobs');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  it('does not let a user edit jobs that are not theirs', async () => {
+    const res = await otherUser
+      .put(`/api/jobs/${ownerJobId}`)
+      .send({ ...validJob, title: 'Pwned' });
+    expect(res.status).toBe(404);
+    expect(res.body).toHaveProperty('error');
+
+    const [row] = await db.select().from(jobs).where(eq(jobs.id, ownerJobId));
+    expect(row.title).toBe(validJob.title);
+  });
+
+  it('does not let a user delete jobs that are not theirs', async () => {
+    const res = await otherUser.delete(`/api/jobs/${ownerJobId}`);
+    expect(res.status).toBe(404);
+    expect(res.body).toHaveProperty('error');
+
+    const [row] = await db.select().from(jobs).where(eq(jobs.id, ownerJobId));
+    expect(row).toBeDefined();
   });
 });
