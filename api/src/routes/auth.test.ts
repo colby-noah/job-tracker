@@ -5,27 +5,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../app.js';
 import { db } from '../db.js';
 import { users } from '../schema.js';
+import { loginAgent, registerUser, validUserReq } from '../test-utils.js';
 
 beforeEach(async () => {
   await db.delete(users);
 });
-
-const validUserReq = {
-  email: 'gordon@blackmesa.example',
-  password: 'crowbar123',
-};
-
-async function registerUser() {
-  const res = await request(app).post('/api/auth/register').send(validUserReq);
-  expect(res.status).toBe(201);
-}
-
-async function loginAgent() {
-  await registerUser();
-  const agent = request.agent(app);
-  await agent.post('/api/auth/login').send(validUserReq);
-  return agent;
-}
 
 describe('POST /api/auth/register', () => {
   it('registers a new user', async () => {
@@ -129,7 +113,7 @@ describe('POST /api/auth/logout', () => {
 
 describe('GET /api/auth/me', () => {
   it('returns details for a logged in user', async () => {
-    const agent = await loginAgent();
+    const { agent } = await loginAgent();
 
     const res = await agent.get('/api/auth/me');
     expect(res.status).toBe(200);
@@ -144,7 +128,7 @@ describe('GET /api/auth/me', () => {
   });
 
   it('returns 401 after logout', async () => {
-    const agent = await loginAgent();
+    const { agent } = await loginAgent();
     await agent.post('/api/auth/logout');
 
     const res = await agent.get('/api/auth/me');
