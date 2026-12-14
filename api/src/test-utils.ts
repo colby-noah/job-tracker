@@ -8,15 +8,20 @@ export const validUserReq = {
   password: 'crowbar123',
 };
 
-export async function registerUser() {
-  const res = await request(app).post('/api/auth/register').send(validUserReq);
+export const otherUserReq = {
+  email: 'chell@aperture.example',
+  password: 'portal-gun',
+};
+
+export async function registerUser(user = validUserReq) {
+  const res = await request(app).post('/api/auth/register').send(user);
   expect(res.status).toBe(201);
   return (res.body as { id: string }).id;
 }
 
-export async function loginAgent() {
-  const userId = await registerUser();
+export async function loginAgent(user = validUserReq) {
+  const userId = await registerUser(user);
   const agent = request.agent(app);
-  await agent.post('/api/auth/login').send(validUserReq);
+  await agent.post('/api/auth/login').send(user);
   return { agent, userId };
 }
