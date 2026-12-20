@@ -18,7 +18,12 @@ import { JobList } from './JobList';
 import type { Job, NewJob } from './types';
 import { useJobs } from './useJobs';
 
-export function JobsPage() {
+interface JobsPageProps {
+  email: string;
+  onLogout: () => Promise<void>;
+}
+
+export function JobsPage({ email, onLogout }: JobsPageProps) {
   const { jobs, loading, error, addJob, updateJob, deleteJob } = useJobs();
   const [saveError, setSaveError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -91,6 +96,14 @@ export function JobsPage() {
           <Typography component="h1" variant="h6" sx={{ flexGrow: 1 }}>
             Job Tracker
           </Typography>
+          <Typography sx={{ mr: 2 }}>{email}</Typography>
+          <Button
+            color="inherit"
+            sx={{ mr: 1 }}
+            onClick={() => void onLogout()}
+          >
+            Log out
+          </Button>
           <Button
             variant="outlined"
             color="inherit"
