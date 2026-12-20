@@ -1,6 +1,7 @@
 import {
   Alert,
   AppBar,
+  Avatar,
   Box,
   Button,
   CircularProgress,
@@ -8,6 +9,9 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
+  IconButton,
+  Menu,
+  MenuItem,
   Toolbar,
   Typography,
 } from '@mui/material';
@@ -29,6 +33,7 @@ export function JobsPage({ email, onLogout }: JobsPageProps) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
   const handleAdd = async (job: NewJob) => {
     setSaveError(null);
@@ -96,17 +101,10 @@ export function JobsPage({ email, onLogout }: JobsPageProps) {
           <Typography component="h1" variant="h6" sx={{ flexGrow: 1 }}>
             Job Tracker
           </Typography>
-          <Typography sx={{ mr: 2 }}>{email}</Typography>
-          <Button
-            color="inherit"
-            sx={{ mr: 1 }}
-            onClick={() => void onLogout()}
-          >
-            Log out
-          </Button>
           <Button
             variant="outlined"
             color="inherit"
+            sx={{ mr: 2 }}
             onClick={() => {
               setSaveError(null);
               setEditingJob(null);
@@ -115,6 +113,22 @@ export function JobsPage({ email, onLogout }: JobsPageProps) {
           >
             Add job
           </Button>
+          <IconButton
+            aria-label="Account"
+            onClick={(e) => setMenuAnchor(e.currentTarget)}
+          >
+            <Avatar sx={{ width: 32, height: 32 }}>
+              {email[0].toUpperCase()}
+            </Avatar>
+          </IconButton>
+          <Menu
+            anchorEl={menuAnchor}
+            open={menuAnchor !== null}
+            onClose={() => setMenuAnchor(null)}
+          >
+            <MenuItem disabled>{email}</MenuItem>
+            <MenuItem onClick={() => void onLogout()}>Log out</MenuItem>
+          </Menu>
         </Toolbar>
       </AppBar>
       <Container component="main" sx={{ py: 3 }}>
