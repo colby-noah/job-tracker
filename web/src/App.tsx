@@ -1,8 +1,8 @@
 import { Alert, CircularProgress } from '@mui/material';
 
-import { AuthForm } from './AuthForm';
-import { JobsPage } from './JobsPage';
-import { useAuth } from './useAuth';
+import { AuthForm } from './auth/AuthForm';
+import { useAuth } from './auth/useAuth';
+import { JobsPage } from './jobs/JobsPage';
 
 export function App() {
   const { user, loading, error, login, register, logout } = useAuth();

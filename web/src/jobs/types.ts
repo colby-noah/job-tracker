@@ -1,8 +1,3 @@
-export interface User {
-  id: string;
-  email: string;
-}
-
 export type WorkModel = 'onsite' | 'hybrid' | 'remote';
 export type ExperienceLevel = 'entry' | 'mid' | 'senior';
 
