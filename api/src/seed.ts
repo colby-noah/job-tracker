@@ -1,4 +1,5 @@
 import { hash } from '@node-rs/argon2';
+import { eq } from 'drizzle-orm';
 
 import { db } from './db.js';
 import { jobs, users } from './schema.js';
@@ -48,15 +49,17 @@ const seedJobs: Omit<typeof jobs.$inferInsert, 'userId'>[] = [
   },
 ];
 
+const demoEmail = 'demo@tracker.example';
 const passwordHash = await hash('demo-password');
 
 await db.transaction(async (tx) => {
-  await tx.delete(jobs);
-  await tx.delete(users);
+  // Cascade will delete demo jobs
+  await tx.delete(users).where(eq(users.email, demoEmail));
+
   const [demoUser] = await tx
     .insert(users)
     .values({
-      email: 'demo@tracker.example',
+      email: demoEmail,
       passwordHash,
     })
     .returning({ id: users.id });
