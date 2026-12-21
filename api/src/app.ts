@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 import cookieParser from 'cookie-parser';
 import express from 'express';
 
@@ -14,3 +16,5 @@ app.use('/api/jobs', requireAuth, jobRouter);
 app.get('/api/health', (_req, res) => {
   return res.json({ status: 'ok' });
 });
+
+app.use(express.static(path.join(import.meta.dirname, '../../web/dist')));
