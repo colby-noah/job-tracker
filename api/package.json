@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "tsx watch --env-file=.env src/index.ts",
+    "preview": "node --env-file=.env dist/index.js",
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint .",
     "format": "prettier --write .",
